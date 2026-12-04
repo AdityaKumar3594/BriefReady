@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import { extractErrorMessage } from '@/lib/errorMessage';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -18,13 +19,8 @@ export default function LoginPage() {
     try {
       await login(email, password);
       navigate('/dashboard');
-    } catch (err: unknown) {
-      if (err && typeof err === 'object' && 'response' in err) {
-        const response = (err as { response: { data?: { error?: string } } }).response;
-        setError(response.data?.error || 'Login failed');
-      } else {
-        setError('Login failed');
-      }
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Login failed'));
     } finally {
       setLoading(false);
     }
