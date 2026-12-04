@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: #11131B;
+    --color-surface: #1D1F27;
+    --color-on-surface: #E1E2ED;
+  }
+
+  html {
+    @apply bg-surface text-on-surface font-sans antialiased;
+  }
+
+  * {
+    @apply box-border;
+  }
+
+  /* Scrollbar styles */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-surface-container-low;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-outline rounded;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-on-surface-variant;
+  }
+}
+
+@layer components {
+  /* Status badge variants */
+  .status-confirmed {
+    @apply bg-confirmed-container text-confirmed-on-container border border-confirmed/30;
+  }
+  .status-unclear {
+    @apply bg-unclear-container text-unclear-on-container border border-unclear/30;
+  }
+  .status-conflict {
+    @apply bg-conflict-container text-conflict-on-container border border-conflict/30;
+  }
+  .status-missing {
+    @apply bg-missing-container text-missing-on-container border border-missing/30;
+  }
+  .status-ai {
+    @apply bg-ai-suggestion-container text-ai-suggestion-on-container border border-ai-suggestion/30;
+  }
+
+  /* Evidence quote — JetBrains Mono */
+  .evidence-quote {
+    @apply font-mono text-xs bg-surface-container-lowest border-l-2 border-primary px-3 py-2 rounded-sm text-on-surface-variant;
+  }
+
+  /* Requirement ID */
+  .req-id {
+    @apply font-mono text-xs text-on-surface-variant tabular-nums;
+  }
+}
