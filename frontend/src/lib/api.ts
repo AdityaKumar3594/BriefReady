@@ -64,7 +64,7 @@ export const projectApi = {
   suggestCategory: (id: string) => api.post(`/projects/${id}/category-suggestion`),
   confirmCategory: (id: string, data: { confirmedCategory: string; status: string }) =>
     api.patch(`/projects/${id}/category-confirmation`, data),
-  analyse: (id: string) => api.post(`/projects/${id}/analyse`),
+  analyse: (id: string) => api.post(`/projects/${id}/analyse`, {}, { timeout: 120000 }),
   getRequirements: (id: string) => api.get(`/projects/${id}/requirements`),
   getQuestions: (id: string) => api.get(`/projects/${id}/clarification-questions`),
   addResponse: (projectId: string, questionId: string, data: object) =>

@@ -59,6 +59,98 @@ export function validateEvidenceTrace(
   }
 }
 
+function longestContainedSubstring(source: string, hint: string, minLen: number): string | null {
+  const needle = hint.trim();
+  if (!needle) return null;
+  if (source.includes(needle)) return needle;
+  const max = Math.min(needle.length, 240);
+  for (let len = max; len >= minLen; len--) {
+    for (let i = 0; i + len <= needle.length; i++) {
+      const sub = needle.slice(i, i + len);
+      if (source.includes(sub)) return sub;
+    }
+  }
+  return null;
+}
+
+function locateInSource(sourceText: string, quote: string, startOffset?: number, endOffset?: number): {
+  evidenceQuote: string;
+  startOffset: number;
+  endOffset: number;
+} | null {
+  let q = quote.trim();
+  if ((q.startsWith('"') && q.endsWith('"')) || (q.startsWith("'") && q.endsWith("'"))) {
+    q = q.slice(1, -1);
+  }
+
+  if (q && sourceText.includes(q)) {
+    const start = sourceText.indexOf(q);
+    return { evidenceQuote: q, startOffset: start, endOffset: start + q.length };
+  }
+
+  if (
+    typeof startOffset === 'number' &&
+    typeof endOffset === 'number' &&
+    startOffset >= 0 &&
+    endOffset <= sourceText.length &&
+    startOffset < endOffset &&
+    endOffset - startOffset >= 12
+  ) {
+    const extracted = sourceText.slice(startOffset, endOffset);
+    if (q && (extracted === q || extracted.includes(q) || q.includes(extracted))) {
+      const evidenceQuote = extracted.includes(q) && q ? q : extracted;
+      const start = sourceText.indexOf(evidenceQuote);
+      if (start !== -1) {
+        return { evidenceQuote, startOffset: start, endOffset: start + evidenceQuote.length };
+      }
+    }
+  }
+
+  const contained = longestContainedSubstring(sourceText, q, 8);
+  if (contained) {
+    const start = sourceText.indexOf(contained);
+    return { evidenceQuote: contained, startOffset: start, endOffset: start + contained.length };
+  }
+
+  return null;
+}
+
+function repairTrace(sourceText: string, trace: EvidenceTrace): EvidenceTrace | null {
+  const located = locateInSource(sourceText, trace.evidenceQuote, trace.startOffset, trace.endOffset);
+  if (!located) return null;
+  return {
+    ...trace,
+    evidenceQuote: located.evidenceQuote,
+    startOffset: located.startOffset,
+    endOffset: located.endOffset,
+  };
+}
+
+/** Fix model offsets / paraphrased quotes so traces match the source exactly (ADR-0001). */
+export function repairRequirementEvidence(sourceText: string, requirement: Requirement): Requirement {
+  if (requirement.status === 'missing') {
+    return { ...requirement, evidenceTraces: [] };
+  }
+
+  const repaired = (requirement.evidenceTraces ?? [])
+    .map((trace) => repairTrace(sourceText, trace))
+    .filter((trace): trace is EvidenceTrace => trace !== null);
+
+  if (repaired.length === 0 && (requirement.status === 'confirmed' || requirement.status === 'unclear' || requirement.status === 'conflict')) {
+    const fallback = locateInSource(sourceText, requirement.text);
+    if (fallback) {
+      repaired.push({
+        sourceRecordId: '',
+        evidenceQuote: fallback.evidenceQuote,
+        startOffset: fallback.startOffset,
+        endOffset: fallback.endOffset,
+      });
+    }
+  }
+
+  return { ...requirement, evidenceTraces: repaired };
+}
+
 export function validateRequirement(sourceText: string, requirement: Requirement): void {
   const { status, evidenceTraces, text } = requirement;
 

@@ -3,39 +3,59 @@
 
 import { z } from 'zod';
 
+const statusSchema = z
+  .string()
+  .transform((s) => s.toLowerCase().trim())
+  .pipe(z.enum(['confirmed', 'unclear', 'conflict', 'missing']));
+
+const prioritySchema = z
+  .string()
+  .transform((s) => s.toLowerCase().trim())
+  .pipe(z.enum(['blocker', 'important', 'optional']));
+
+function clampConfidence(n: number): number {
+  if (n > 1) return Math.min(1, n / 100);
+  if (n < 0) return 0;
+  return n;
+}
+
 // Evidence trace validation schema
 export const evidenceTraceSchema = z.object({
-  sourceRecordId: z.string(),
-  evidenceQuote: z.string(),
-  startOffset: z.number().int().nonnegative(),
-  endOffset: z.number().int().nonnegative(),
+  sourceRecordId: z.string().optional().default(''),
+  evidenceQuote: z.string().optional().default(''),
+  startOffset: z.coerce.number().int().nonnegative().optional().default(0),
+  endOffset: z.coerce.number().int().nonnegative().optional().default(0),
 });
 
 export const requirementSchema = z.object({
   text: z.string().min(1),
-  status: z.enum(['confirmed', 'unclear', 'conflict', 'missing']),
-  evidenceTraces: z.array(evidenceTraceSchema),
-  classificationReason: z.string(),
+  status: statusSchema,
+  evidenceTraces: z.array(evidenceTraceSchema).optional().default([]),
+  classificationReason: z.string().optional().default(''),
   requirementType: z.string().optional(),
-  aiConfidenceEstimate: z.number().min(0).max(1).optional(),
+  aiConfidenceEstimate: z
+    .coerce.number()
+    .transform(clampConfidence)
+    .optional()
+    .catch(undefined),
   needsReview: z.boolean().optional(),
 });
 
 export const conflictGroupSchema = z.object({
-  memberRequirementIndices: z.array(z.number().int().nonnegative()),
-  explanation: z.string(),
+  memberRequirementIndices: z.array(z.coerce.number().int().nonnegative()),
+  explanation: z.string().optional().default(''),
 });
 
 export const clarificationQuestionSchema = z.object({
   questionText: z.string(),
-  linkedRequirementIndices: z.array(z.number().int().nonnegative()),
-  priority: z.enum(['blocker', 'important', 'optional']),
-  priorityReason: z.string(),
+  linkedRequirementIndices: z.array(z.coerce.number().int().nonnegative()).optional().default([]),
+  priority: prioritySchema.catch('important'),
+  priorityReason: z.string().optional().default(''),
 });
 
 export const categorySchema = z.object({
   suggestedCategory: z.string(),
-  confidence: z.number().min(0).max(1),
+  confidence: z.coerce.number().transform(clampConfidence),
   rationale: z.string(),
 });
 
