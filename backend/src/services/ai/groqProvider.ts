@@ -101,7 +101,7 @@ export class GroqProvider implements AnalysisProvider {
       throw new Error('GROQ_API_KEY environment variable is required');
     }
     this.client = new Groq({ apiKey: process.env.GROQ_API_KEY });
-    this.modelId = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+    this.modelId = process.env.GROQ_MODEL || 'qwen/qwen3-8b';
   }
 
   async suggestCategory(input: CategoryInput): Promise<unknown> {
