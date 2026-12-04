@@ -20,7 +20,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // Only redirect to login if we get a 401 on a non-auth endpoint.
+    // Never redirect on /auth/me — that is the initial session check and a 401
+    // there just means the user is not logged in yet, which is normal.
+    const url: string = error.config?.url ?? '';
+    const isAuthCheck = url.includes('/auth/me');
+    if (error.response?.status === 401 && !isAuthCheck) {
       localStorage.removeItem('briefready_token');
       window.location.href = '/login';
     }

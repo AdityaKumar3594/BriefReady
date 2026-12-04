@@ -36,13 +36,13 @@ export default function App() {
             <AppShell>
               <Routes>
                 <Route index element={<Navigate to="/dashboard" replace />} />
-                <Route path="/dashboard" element={<DashboardPage />} />
-                <Route path="/new-analysis" element={<NewAnalysisPage />} />
-                <Route path="/projects/:projectId" element={<AnalysisWorkspacePage />} />
-                <Route path="/projects/:projectId/brief" element={<BriefPage />} />
-                <Route path="/projects/:projectId/history" element={<RequirementHistoryPage />} />
-                <Route path="/workspace/:workspaceId/team" element={<TeamWorkspacePage />} />
-                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="dashboard" element={<DashboardPage />} />
+                <Route path="new-analysis" element={<NewAnalysisPage />} />
+                <Route path="projects/:projectId" element={<AnalysisWorkspacePage />} />
+                <Route path="projects/:projectId/brief" element={<BriefPage />} />
+                <Route path="projects/:projectId/history" element={<RequirementHistoryPage />} />
+                <Route path="workspace/:workspaceId/team" element={<TeamWorkspacePage />} />
+                <Route path="settings" element={<SettingsPage />} />
               </Routes>
             </AppShell>
           </RequireAuth>
