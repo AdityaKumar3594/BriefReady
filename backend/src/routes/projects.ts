@@ -288,11 +288,8 @@ router.post('/:projectId/category-suggestion', requireAuth, async (req: AuthRequ
     });
   } catch (error) {
     console.error('Category suggestion error:', error);
-    if ((error as NodeJS.ErrnoException).code === 'ECONNREFUSED') {
-      res.status(503).json({ error: 'AI provider unavailable' });
-      return;
-    }
-    res.status(500).json({ error: 'Category suggestion failed' });
+    const message = error instanceof Error ? error.message : 'Unknown error';
+    res.status(503).json({ error: `AI provider error: ${message}` });
   }
 });
 
@@ -391,8 +388,9 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
       analysisResult = parsed.data;
     } catch (aiError) {
       console.error('AI provider error:', aiError);
+      const message = aiError instanceof Error ? aiError.message : 'Unknown error';
       res.status(503).json({
-        error: 'AI provider unavailable. The original request has been preserved.',
+        error: `AI provider error: ${message}. The original request has been preserved.`,
       });
       return;
     }
