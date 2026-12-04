@@ -22,6 +22,7 @@ import {
 } from '../services/ai/types.js';
 import {
   validateRequirement,
+  repairRequirementEvidence,
   EvidenceValidationError,
 } from '../services/ai/evidenceValidator.js';
 import { getChecklistForCategory } from '../services/ai/domainChecklists.js';
@@ -377,15 +378,22 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
 
       const parsed = analysisSchema.safeParse(rawResult);
       if (!parsed.success) {
-        console.error('Schema validation failed:', parsed.error.errors);
+        console.error('Schema validation failed:', JSON.stringify(parsed.error.errors, null, 2));
+        console.error('Raw AI result:', JSON.stringify(rawResult, null, 2));
         res.status(502).json({
           error: 'AI response did not match expected schema',
           details: parsed.error.errors,
+          rawResult,
         });
         return;
       }
 
-      analysisResult = parsed.data;
+      analysisResult = {
+        ...parsed.data,
+        requirements: parsed.data.requirements.map((item) =>
+          repairRequirementEvidence(originalEvidence.text, item)
+        ),
+      };
     } catch (aiError) {
       console.error('AI provider error:', aiError);
       const message = aiError instanceof Error ? aiError.message : 'Unknown error';

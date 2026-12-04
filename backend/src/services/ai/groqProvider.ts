@@ -3,90 +3,292 @@ import { AnalysisProvider, AnalysisInput, CategoryInput } from './types.js';
 
 // ─── Prompts ────────────────────────────────────────────────────────────────
 
-const CATEGORY_SYSTEM = `You are a requirements analyst. Your only job is to output a single JSON object — no markdown, no code fences, no prose before or after the JSON.
+const CATEGORY_SYSTEM = `You are a requirements analyst. Your only job is to output a single JSON object — no markdown, no code fences, no thinking tags, no prose before or after the JSON.
 
 Output this exact shape:
 {"suggestedCategory":"<name>","confidence":<0.0-1.0>,"rationale":"<one sentence>"}
 
 Available categories: "E-commerce", "Portfolio website", "SaaS", "Mobile app", "API", "Corporate website", "Marketplace", "Dashboard/Analytics tool", "Internal tool", "Other"`;
 
-const ANALYSIS_SYSTEM = `You are a requirements analyst. Your only job is to output a single JSON object — no markdown, no code fences, no prose before or after the JSON.
+// Compact schema — fits in the 1000 OTPM limit on the free Groq tier.
+// Fields are intentionally minimal; the route normalises them to full schema.
+const ANALYSIS_SYSTEM = `You are a requirements analyst. Output ONLY a JSON object — no markdown, no code fences, no thinking tags, no prose.
 
 Rules:
-- Split compound statements into individual atomic requirements.
-- status must be exactly one of: confirmed | unclear | conflict | missing
-- confirmed and unclear MUST have evidenceTraces with an exact substring quote and correct zero-based end-exclusive character offsets into the original request.
-- missing MUST have evidenceTraces as an empty array []. Do NOT invent quotes.
-- conflict items MUST have traces for each conflicting side.
+- Split compound statements into atomic requirements.
+- status: confirmed | unclear | conflict | missing
+- confirmed/unclear/conflict: set evidenceQuote to the exact verbatim substring from the request; set startOffset/endOffset (zero-based, end-exclusive).
+- missing: set evidenceQuote to "" and both offsets to 0.
+- Keep the JSON complete and closed. Prefer fewer items over truncated JSON.
 
 Output this exact shape:
-{
-  "requirements": [
-    {
-      "text": "one atomic requirement",
-      "status": "confirmed",
-      "evidenceTraces": [{"sourceRecordId":"<id>","evidenceQuote":"<exact text>","startOffset":0,"endOffset":5}],
-      "classificationReason": "why",
-      "requirementType": "functional",
-      "aiConfidenceEstimate": 0.9,
-      "needsReview": false
-    }
-  ],
-  "conflictGroups": [],
-  "clarificationQuestions": [
-    {"questionText":"?","linkedRequirementIndices":[0],"priority":"blocker","priorityReason":"why"}
-  ]
-}`;
+{"requirements":[{"text":"string","status":"confirmed","evidenceQuote":"exact substring","startOffset":0,"endOffset":5,"type":"functional","reason":"brief","confidence":0.9}],"questions":[{"q":"string","priority":"blocker|important|optional"}]}`;
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// ─── JSON extraction ─────────────────────────────────────────────────────────
 
-/** Pull the first valid JSON object out of a model response string. */
-function extractJson(raw: string): unknown {
-  // Strip markdown code fences
-  let s = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
-
-  // Some reasoning models wrap the answer in <answer>…</answer>
+function stripWrappers(raw: string): string {
+  let s = raw.replace(/^\uFEFF/, '').trim();
+  s = s.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  s = s.replace(/<thought>[\s\S]*?<\/thought>/gi, '');
+  s = s.replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '');
   const answerMatch = s.match(/<answer>([\s\S]*?)<\/answer>/i);
-  if (answerMatch) s = answerMatch[1].trim();
+  if (answerMatch) s = answerMatch[1];
+  s = s.replace(/```(?:json)?/gi, '');
+  return s.trim();
+}
 
+function stripTrailingCommas(s: string): string {
+  return s.replace(/,\s*([}\]])/g, '$1');
+}
+
+function tryParseJson(s: string): unknown | undefined {
+  const cleaned = stripTrailingCommas(
+    s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'")
+  );
   try {
-    return JSON.parse(s);
+    return JSON.parse(cleaned);
   } catch {
-    // Find outermost { … }
-    const start = s.indexOf('{');
-    const end = s.lastIndexOf('}');
-    if (start !== -1 && end > start) {
-      try {
-        return JSON.parse(s.slice(start, end + 1));
-      } catch {
-        // fall through
+    try {
+      return JSON.parse(s);
+    } catch {
+      return undefined;
+    }
+  }
+}
+
+/** Close an incomplete JSON object/array by finishing open strings and brackets. */
+function closeTruncatedJson(fragment: string): string | null {
+  const start = fragment.search(/[\[{]/);
+  if (start === -1) return null;
+  let s = fragment.slice(start);
+
+  let inString = false;
+  let escape = false;
+  const stack: string[] = [];
+
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inString) {
+      if (escape) {
+        escape = false;
+        continue;
+      }
+      if (c === '\\') {
+        escape = true;
+        continue;
+      }
+      if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') {
+      inString = true;
+      continue;
+    }
+    if (c === '{') stack.push('}');
+    else if (c === '[') stack.push(']');
+    else if (c === '}' || c === ']') {
+      if (stack.length && stack[stack.length - 1] === c) stack.pop();
+    }
+  }
+
+  if (escape) s += ' ';
+  if (inString) s += '"';
+  s = s.replace(/,\s*$/, '');
+  while (stack.length) s += stack.pop();
+  return s;
+}
+
+function balancedSlice(s: string, start: number): string | null {
+  const open = s[start];
+  if (open !== '{' && open !== '[') return null;
+  const close = open === '{' ? '}' : ']';
+  let depth = 0;
+  let inString = false;
+  let escape = false;
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inString) {
+      if (escape) {
+        escape = false;
+        continue;
+      }
+      if (c === '\\') {
+        escape = true;
+        continue;
+      }
+      if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') {
+      inString = true;
+      continue;
+    }
+    if (c === open) depth++;
+    else if (c === close) {
+      depth--;
+      if (depth === 0) return s.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+function isAnalysisOrCategory(value: unknown): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const o = value as Record<string, unknown>;
+  return Array.isArray(o.requirements) || typeof o.suggestedCategory === 'string';
+}
+
+function pickParsedJson(candidates: unknown[]): unknown | undefined {
+  return candidates.find(isAnalysisOrCategory) ?? candidates[0];
+}
+
+/** Pull the first valid JSON value out of a model response string. */
+export function extractJson(raw: string): unknown {
+  const s = stripWrappers(raw);
+
+  const direct = tryParseJson(s);
+  if (direct !== undefined) return direct;
+
+  const closed = closeTruncatedJson(s);
+  if (closed) {
+    const parsed = tryParseJson(closed);
+    if (parsed !== undefined && isAnalysisOrCategory(parsed)) return parsed;
+  }
+
+  const candidates: unknown[] = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] !== '{' && s[i] !== '[') continue;
+    const slice = balancedSlice(s, i);
+    if (slice) {
+      const parsed = tryParseJson(slice);
+      if (parsed !== undefined) candidates.push(parsed);
+    }
+  }
+  if (closed) {
+    const parsed = tryParseJson(closed);
+    if (parsed !== undefined) candidates.push(parsed);
+  }
+
+  const best = pickParsedJson(candidates);
+  if (best !== undefined) return best;
+
+  throw new Error(
+    `Model did not return valid JSON. First 300 chars: ${raw.slice(0, 300)}`
+  );
+}
+
+function unwrapAnalysis(parsed: unknown): unknown {
+  if (Array.isArray(parsed)) {
+    return { requirements: parsed, conflictGroups: [], clarificationQuestions: [] };
+  }
+  if (parsed && typeof parsed === 'object') {
+    const o = parsed as Record<string, unknown>;
+    if (Array.isArray(o.requirements)) return parsed;
+    for (const key of ['analysis', 'data', 'result', 'output']) {
+      const inner = o[key];
+      if (inner && typeof inner === 'object' && Array.isArray((inner as { requirements?: unknown }).requirements)) {
+        return inner;
       }
     }
-    throw new Error(
-      `Model did not return valid JSON. First 300 chars: ${raw.slice(0, 300)}`
-    );
   }
+  return parsed;
 }
 
 /**
  * Extract message content from a Groq completion choice.
- * Reasoning models (gpt-oss-120b) sometimes put the final answer in
- * message.content and reasoning in message.reasoning, but can also emit
- * empty content when the reasoning budget is exhausted.  Fall back to
- * the reasoning field so we can still parse whatever the model produced.
+ * Reasoning models sometimes put the answer in message.content and
+ * reasoning in message.reasoning, or mix <think> tags into content.
  */
-function extractContent(choice: Groq.Chat.Completions.ChatCompletion.Choice): string {
+function extractContent(choice: Groq.Chat.Completions.ChatCompletion.Choice): string[] {
   const content = choice.message?.content?.trim() ?? '';
-  if (content) return content;
-
-  // Reasoning model fallback
   const reasoning = (choice.message as unknown as { reasoning?: string }).reasoning?.trim() ?? '';
-  if (reasoning) {
-    // The reasoning field may contain the JSON we need
-    return reasoning;
-  }
+  const candidates: string[] = [];
+  if (content) candidates.push(content);
+  if (reasoning) candidates.push(reasoning);
+  if (content && reasoning) candidates.push(`${content}\n${reasoning}`);
+  return candidates;
+}
 
-  return '';
+function parseFromChoice(choice: Groq.Chat.Completions.ChatCompletion.Choice, label: string): unknown {
+  const candidates = extractContent(choice);
+  if (!candidates.length) {
+    throw new Error(
+      `Empty response from Groq (${label}). finish_reason=${choice?.finish_reason}`
+    );
+  }
+  let lastError: Error | undefined;
+  for (const text of candidates) {
+    try {
+      return extractJson(text);
+    } catch (err) {
+      lastError = err instanceof Error ? err : new Error(String(err));
+    }
+  }
+  throw lastError ?? new Error(`Model did not return valid JSON (${label})`);
+}
+
+// ─── Schema normalisation ────────────────────────────────────────────────────
+
+/**
+ * The compact prompt returns a flat shape per requirement (evidenceQuote,
+ * startOffset, endOffset directly on the object) and a `questions` array.
+ * This converts it to the full analysisSchema shape that the route expects.
+ */
+function normaliseAnalysis(parsed: unknown, evidenceRecordId: string): unknown {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return parsed;
+  const o = parsed as Record<string, unknown>;
+
+  // Normalise requirements
+  const rawReqs = Array.isArray(o.requirements) ? o.requirements : [];
+  const requirements = rawReqs.map((r: unknown) => {
+    if (!r || typeof r !== 'object') return r;
+    const req = r as Record<string, unknown>;
+
+    // Build evidenceTraces from flat fields if not already nested
+    let evidenceTraces: unknown[] = [];
+    if (Array.isArray(req.evidenceTraces)) {
+      evidenceTraces = req.evidenceTraces;
+    } else {
+      const quote = typeof req.evidenceQuote === 'string' ? req.evidenceQuote : '';
+      const start = typeof req.startOffset === 'number' ? req.startOffset : 0;
+      const end = typeof req.endOffset === 'number' ? req.endOffset : 0;
+      const isMissing = req.status === 'missing';
+      if (!isMissing && quote) {
+        evidenceTraces = [{ sourceRecordId: evidenceRecordId, evidenceQuote: quote, startOffset: start, endOffset: end }];
+      }
+    }
+
+    return {
+      text: req.text ?? '',
+      status: req.status ?? 'unclear',
+      evidenceTraces,
+      classificationReason: req.reason ?? req.classificationReason ?? '',
+      requirementType: req.type ?? req.requirementType ?? 'functional',
+      aiConfidenceEstimate: req.confidence ?? req.aiConfidenceEstimate ?? 0.8,
+      needsReview: req.needsReview ?? false,
+    };
+  });
+
+  // Normalise questions: compact uses `q`, full uses `questionText`
+  const rawQs = Array.isArray(o.questions) ? o.questions
+    : Array.isArray(o.clarificationQuestions) ? o.clarificationQuestions
+    : [];
+  const clarificationQuestions = rawQs.map((q: unknown, idx: number) => {
+    if (!q || typeof q !== 'object') return q;
+    const qs = q as Record<string, unknown>;
+    return {
+      questionText: qs.q ?? qs.questionText ?? '',
+      linkedRequirementIndices: Array.isArray(qs.linkedRequirementIndices) ? qs.linkedRequirementIndices : [idx],
+      priority: qs.priority ?? 'important',
+      priorityReason: qs.priorityReason ?? '',
+    };
+  });
+
+  return {
+    requirements,
+    conflictGroups: Array.isArray(o.conflictGroups) ? o.conflictGroups : [],
+    clarificationQuestions,
+  };
 }
 
 // ─── Provider ────────────────────────────────────────────────────────────────
@@ -104,23 +306,37 @@ export class GroqProvider implements AnalysisProvider {
     this.modelId = process.env.GROQ_MODEL || 'qwen/qwen3-8b';
   }
 
+  private async complete(
+    messages: Groq.Chat.Completions.ChatCompletionMessageParam[],
+    jsonMode: boolean
+  ): Promise<Groq.Chat.Completions.ChatCompletion> {
+    try {
+      return await this.client.chat.completions.create({
+        model: this.modelId,
+        messages,
+        temperature: 0.1,
+        max_tokens: 950,
+        ...(jsonMode ? { response_format: { type: 'json_object' as const } } : {}),
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (jsonMode && /response_format|json_object|json mode|invalid/i.test(message)) {
+        return this.complete(messages, false);
+      }
+      throw err;
+    }
+  }
+
   async suggestCategory(input: CategoryInput): Promise<unknown> {
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages: [
+    const response = await this.complete(
+      [
         { role: 'system', content: CATEGORY_SYSTEM },
         { role: 'user', content: `Project request:\n\n${input.requestText}` },
       ],
-      temperature: 0.1,
-    });
+      true
+    );
 
-    const content = extractContent(response.choices[0]);
-    if (!content) {
-      throw new Error(
-        `Empty response from Groq (category). finish_reason=${response.choices[0]?.finish_reason}`
-      );
-    }
-    return extractJson(content);
+    return parseFromChoice(response.choices[0], 'category');
   }
 
   async analyzeRequest(input: AnalysisInput): Promise<unknown> {
@@ -129,26 +345,20 @@ export class GroqProvider implements AnalysisProvider {
       : '';
 
     const userContent =
-      `Evidence Record ID: ${input.evidenceRecordId}\n` +
-      `Project Category: ${input.category || 'Unknown'}${checklistContext}\n\n` +
-      `Original client request:\n"""\n${input.originalRequest}\n"""\n\n` +
-      `All startOffset/endOffset values must be character positions in the original client request above.`;
+      `Evidence ID: ${input.evidenceRecordId}\n` +
+      `Category: ${input.category || 'Unknown'}${checklistContext}\n\n` +
+      `Request:\n"${input.originalRequest}"\n\n` +
+      `Return one complete JSON object only.`;
 
-    const response = await this.client.chat.completions.create({
-      model: this.modelId,
-      messages: [
+    const response = await this.complete(
+      [
         { role: 'system', content: ANALYSIS_SYSTEM },
         { role: 'user', content: userContent },
       ],
-      temperature: 0.1,
-    });
+      true
+    );
 
-    const content = extractContent(response.choices[0]);
-    if (!content) {
-      throw new Error(
-        `Empty response from Groq (analysis). finish_reason=${response.choices[0]?.finish_reason}`
-      );
-    }
-    return extractJson(content);
+    const raw = unwrapAnalysis(parseFromChoice(response.choices[0], 'analysis'));
+    return normaliseAnalysis(raw, input.evidenceRecordId);
   }
 }
