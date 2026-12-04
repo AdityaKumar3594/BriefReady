@@ -1,4 +1,4 @@
-import OpenAI from 'openai';
+import Groq from 'groq-sdk';
 import { AnalysisProvider, AnalysisInput, CategoryInput } from './types.js';
 
 const CATEGORY_SUGGESTION_PROMPT = `You are a requirements analyst. Analyze the project request and suggest the most appropriate project category.
@@ -38,7 +38,7 @@ Respond with valid JSON only, matching this exact structure:
       ],
       "classificationReason": "explanation",
       "requirementType": "functional|non-functional|constraint|deadline|deliverable",
-      "aiConfidenceEstimate": 0.0-1.0,
+      "aiConfidenceEstimate": 0.0,
       "needsReview": false
     }
   ],
@@ -58,17 +58,17 @@ Respond with valid JSON only, matching this exact structure:
   ]
 }`;
 
-export class OpenAIProvider implements AnalysisProvider {
-  public readonly id = 'openai';
+export class GroqProvider implements AnalysisProvider {
+  public readonly id = 'groq';
   public readonly modelId: string;
-  private readonly client: OpenAI;
+  private readonly client: Groq;
 
   constructor() {
-    if (!process.env.OPENAI_API_KEY) {
-      throw new Error('OPENAI_API_KEY environment variable is required');
+    if (!process.env.GROQ_API_KEY) {
+      throw new Error('GROQ_API_KEY environment variable is required');
     }
-    this.client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-    this.modelId = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+    this.client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+    this.modelId = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
   }
 
   async suggestCategory(input: CategoryInput): Promise<unknown> {
@@ -83,7 +83,7 @@ export class OpenAIProvider implements AnalysisProvider {
     });
 
     const content = response.choices[0]?.message?.content;
-    if (!content) throw new Error('Empty response from OpenAI category suggestion');
+    if (!content) throw new Error('Empty response from Groq category suggestion');
     return JSON.parse(content);
   }
 
@@ -113,7 +113,7 @@ Extract all atomic requirements from this request. All character offsets must re
     });
 
     const content = response.choices[0]?.message?.content;
-    if (!content) throw new Error('Empty response from OpenAI analysis');
+    if (!content) throw new Error('Empty response from Groq analysis');
     return JSON.parse(content);
   }
 }

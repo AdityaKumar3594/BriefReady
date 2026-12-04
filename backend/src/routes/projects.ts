@@ -14,7 +14,7 @@ import { AuditEvent } from '../models/AuditEvent.js';
 import { Stakeholder } from '../models/Stakeholder.js';
 import { Workspace } from '../models/Workspace.js';
 import { requireAuth, AuthRequest } from '../middleware/auth.js';
-import { OpenAIProvider } from '../services/ai/openaiProvider.js';
+import { GroqProvider } from '../services/ai/groqProvider.js';
 import {
   categorySchema,
   analysisSchema,
@@ -264,7 +264,7 @@ router.post('/:projectId/category-suggestion', requireAuth, async (req: AuthRequ
       return;
     }
 
-    const provider = new OpenAIProvider();
+    const provider = new GroqProvider();
     const rawResult = await provider.suggestCategory({ requestText: originalEvidence.text });
     const parsed = categorySchema.safeParse(rawResult);
 
@@ -367,7 +367,7 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
     let modelId: string;
 
     try {
-      const provider = new OpenAIProvider();
+      const provider = new GroqProvider();
       providerId = provider.id;
       modelId = provider.modelId;
 
@@ -393,7 +393,6 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
       console.error('AI provider error:', aiError);
       res.status(503).json({
         error: 'AI provider unavailable. The original request has been preserved.',
-        fallbackAvailable: !!process.env.OPENAI_FALLBACK_MODEL,
       });
       return;
     }
