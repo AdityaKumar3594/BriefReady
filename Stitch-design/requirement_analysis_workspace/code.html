@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Requirement Analysis Workspace — BriefReady</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ACBFFF',
+        'light-on-secondary-container': '#394C84',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BC4800',
+        'light-on-tertiary-container': '#FFEDE6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B4C5FF',
+        'light-confirmed': '#15803D',
+        'light-on-confirmed': '#FFFFFF',
+        'light-confirmed-container': '#DCFCE7',
+        'light-on-confirmed-container': '#14532D',
+        'light-unclear': '#B45309',
+        'light-on-unclear': '#FFFFFF',
+        'light-unclear-container': '#FEF3C7',
+        'light-on-unclear-container': '#78350F',
+        'light-conflict': '#B91C1C',
+        'light-on-conflict': '#FFFFFF',
+        'light-conflict-container': '#FEE2E2',
+        'light-on-conflict-container': '#7F1D1D',
+        'light-missing': '#4B5563',
+        'light-on-missing': '#FFFFFF',
+        'light-missing-container': '#F3F4F6',
+        'light-on-missing-container': '#1F2937',
+        'light-ai-suggestion': '#1D4ED8',
+        'light-on-ai-suggestion': '#FFFFFF',
+        'light-ai-suggestion-container': '#DBEAFE',
+        'light-on-ai-suggestion-container': '#1E3A8A',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#A4B6F5',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#BC4800',
+        'dark-on-tertiary-container': '#FFEDE6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#0053DB',
+        'dark-confirmed': '#4ADE80',
+        'dark-on-confirmed': '#052E16',
+        'dark-confirmed-container': '#14532D',
+        'dark-on-confirmed-container': '#BBF7D0',
+        'dark-unclear': '#FBBF24',
+        'dark-on-unclear': '#451A03',
+        'dark-unclear-container': '#78350F',
+        'dark-on-unclear-container': '#FEF3C7',
+        'dark-conflict': '#F87171',
+        'dark-on-conflict': '#450A0A',
+        'dark-conflict-container': '#7F1D1D',
+        'dark-on-conflict-container': '#FEE2E2',
+        'dark-missing': '#9CA3AF',
+        'dark-on-missing': '#111827',
+        'dark-missing-container': '#374151',
+        'dark-on-missing-container': '#E5E7EB',
+        'dark-ai-suggestion': '#60A5FA',
+        'dark-on-ai-suggestion': '#172554',
+        'dark-ai-suggestion-container': '#1E3A8A',
+        'dark-on-ai-suggestion-container': '#DBEAFE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside class="w-full lg:w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary-container dark:text-dark-primary shrink-0">
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M7 8.5H17M7 12H13.5M7 15.5H11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <circle cx="16.5" cy="15.5" r="2" fill="currentColor"></circle>
+          </svg>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tracking-tight">BriefReady</span>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../requirement-analysis-workspace/RequirementAnalysisWorkspace.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Projects</span>
+          </a>
+          <a href="../new-analysis/NewAnalysis.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">New Analysis</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Team Workspace</span>
+          </a>
+          <a href="../editable-project-brief/EditableProjectBrief.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Templates</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Bottom -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex flex-col gap-1">
+          <span class="px-gutter-sm font-label text-label-sm text-light-outline dark:text-dark-outline">Workspace</span>
+          <button type="button" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Northstar Digital</span>
+            <span class="material-symbols-outlined text-[18px] text-light-outline dark:text-dark-outline" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-gutter-sm py-1">
+          <button id="theme-toggle" type="button" onclick="toggleTheme()" class="inline-flex items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change cursor-pointer">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+            <span id="theme-label" data-design-text-token="label-md" class="font-label text-label-md">Light theme</span>
+          </button>
+          <a href="#" class="inline-flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface" aria-label="Help and documentation">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-1">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">EV</span>
+          <div class="flex flex-col">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Elena Vance</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-outline dark:text-dark-outline">Owner</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Navigation -->
+      <header class="h-14 shrink-0 px-page-margin bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <a href="../dashboard/Dashboard.html" class="font-label text-label-md hover:text-light-on-surface dark:hover:text-dark-on-surface">Projects</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">FinTech Client Portal v2</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span class="font-label text-label-md text-light-primary dark:text-dark-primary">Requirement Analysis</span>
+          </nav>
+          <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">PRJ-042</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md shrink-0">
+          <div class="relative hidden sm:block">
+            <span class="material-symbols-outlined text-[16px] text-light-outline dark:text-dark-outline absolute left-2.5 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search requirements" placeholder="Search REQ IDs or text..." class="w-56 pl-8 pr-3 py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus:border-light-primary dark:focus:border-dark-primary">
+          </div>
+          <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-primary-container dark:bg-dark-primary"></span>
+          </button>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-sm border border-light-outline-variant dark:border-dark-outline-variant">EV</span>
+        </div>
+      </header>
+
+      <!-- Project Sub-navigation Bar -->
+      <div class="px-page-margin py-gutter-sm bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <a href="../requirement-analysis-workspace/RequirementAnalysisWorkspace.html" class="px-gutter-md py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-md">Analysis Workspace</a>
+          <a href="../ai-review/AIReview.html" class="px-gutter-md py-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md">AI Review (2)</a>
+          <a href="../missing-decisions/MissingDecisionsAndClientQuestions.html" class="px-gutter-md py-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md">Client Questions (4)</a>
+          <a href="../editable-project-brief/EditableProjectBrief.html" class="px-gutter-md py-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md">Project Brief</a>
+          <a href="../requirement-history/RequirementHistory.html" class="px-gutter-md py-1 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md">History</a>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">Client: Vanguard Ledger Inc.</span>
+          <a href="../editable-project-brief/EditableProjectBrief.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Open Brief Editor</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Main Split-Panel Workspace -->
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg">
+        <!-- Summary Header -->
+        <section aria-label="Classification summary" class="p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Requirement Analysis Workspace</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Every extracted requirement is traced to verbatim client text or flagged as unconfirmed. Select any card to inspect its source offset.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <div class="px-gutter-md py-gutter-sm rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total</span>
+              <span class="font-mono text-mono-md font-medium text-light-on-surface dark:text-dark-on-surface tabular-nums">8</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm rounded bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm">Confirmed</span>
+              <span class="font-mono text-mono-md font-medium tabular-nums">3</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm rounded bg-light-unclear-container dark:bg-dark-unclear-container text-light-on-unclear-container dark:text-dark-on-unclear-container flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm">Unclear</span>
+              <span class="font-mono text-mono-md font-medium tabular-nums">2</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm rounded bg-light-conflict-container dark:bg-dark-conflict-container text-light-on-conflict-container dark:text-dark-on-conflict-container flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm">Conflict</span>
+              <span class="font-mono text-mono-md font-medium tabular-nums">1</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm rounded bg-light-missing-container dark:bg-dark-missing-container text-light-on-missing-container dark:text-dark-on-missing-container flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm">Missing</span>
+              <span class="font-mono text-mono-md font-medium tabular-nums">2</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Split Panel Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-xl items-start">
+          <!-- LEFT PANEL: Original Request -->
+          <section aria-label="Original client request" class="xl:col-span-5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col">
+            <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col min-w-0">
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Original Client Request</h2>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">Source: email_thread_dec02.txt · 642 chars</span>
+              </div>
+              <button type="button" onclick="copyOriginalRequest()" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="shrink-0 inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                <span id="copy-req-label" data-design-text-token="label-md" class="font-label text-label-md">Copy Text</span>
+              </button>
+            </header>
+
+            <div id="original-request-body" class="p-gutter-lg font-body text-body-md leading-relaxed text-light-on-surface dark:text-dark-on-surface flex flex-col gap-gutter-md">
+              <p class="text-pretty">
+                Hi Elena, we need a new B2B client portal for Vanguard Ledger.
+                <mark id="ev-req-001" data-req="REQ-001" class="px-1 py-0.5 rounded-sm bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container cursor-pointer transition-all">Clients must be able to export monthly PDF and CSV financial statements</mark>
+                directly from their dashboard.
+              </p>
+              <p class="text-pretty">
+                The portal should support
+                <mark id="ev-req-002" data-req="REQ-002" class="px-1 py-0.5 rounded-sm bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container cursor-pointer transition-all">Google and Microsoft SSO login for all enterprise accounts</mark>,
+                and we also need to
+                <mark id="ev-req-004" data-req="REQ-004" class="px-1 py-0.5 rounded-sm bg-light-unclear-container dark:bg-dark-unclear-container text-light-on-unclear-container dark:text-dark-on-unclear-container cursor-pointer ring-2 ring-light-unclear dark:ring-dark-unclear transition-all">build an application with advanced security</mark>
+                before our Q1 audit.
+              </p>
+              <p class="text-pretty">
+                Regarding page scope:
+                <mark id="ev-req-006-a" data-req="REQ-006" class="px-1 py-0.5 rounded-sm bg-light-conflict-container dark:bg-dark-conflict-container text-light-on-conflict-container dark:text-dark-on-conflict-container cursor-pointer transition-all">our marketing lead wants a fixed 5-page public brochure site</mark>,
+                whereas
+                <mark id="ev-req-006-b" data-req="REQ-006" class="px-1 py-0.5 rounded-sm bg-light-conflict-container dark:bg-dark-conflict-container text-light-on-conflict-container dark:text-dark-on-conflict-container cursor-pointer transition-all">operations expects a full 10-section authenticated client workspace</mark>
+                to launch on
+                <mark id="ev-req-003" data-req="REQ-003" class="px-1 py-0.5 rounded-sm bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container cursor-pointer transition-all">March 15, 2027</mark>.
+                <mark id="ev-req-005" data-req="REQ-005" class="px-1 py-0.5 rounded-sm bg-light-unclear-container dark:bg-dark-unclear-container text-light-on-unclear-container dark:text-dark-on-unclear-container cursor-pointer transition-all">Make the onboarding flow super fast and intuitive</mark>.
+              </p>
+            </div>
+
+            <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest rounded-b-lg flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Active Highlight Legend</span>
+              <div class="flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm">
+                <span class="text-light-confirmed dark:text-dark-confirmed">■ Confirmed</span>
+                <span class="text-light-unclear dark:text-dark-unclear">■ Unclear</span>
+                <span class="text-light-conflict dark:text-dark-conflict">■ Conflict</span>
+              </div>
+              <p id="active-offset-readout" class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-1">Selected: REQ-004 · chars 268–313 (&#34;build an application with advanced security&#34;)</p>
+            </footer>
+          </section>
+
+          <!-- RIGHT PANEL: Extracted Requirements -->
+          <section aria-label="Extracted requirements" class="xl:col-span-7 flex flex-col gap-gutter-lg">
+            <!-- Filter Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div role="tablist" aria-label="Filter requirements by status" class="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                <button role="tab" aria-selected="true" onclick="filterReqs(&#39;all&#39;, this)" class="req-tab px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-md cursor-pointer">All (8)</button>
+                <button role="tab" aria-selected="false" onclick="filterReqs(&#39;confirmed&#39;, this)" class="req-tab px-gutter-md py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md cursor-pointer">Confirmed (3)</button>
+                <button role="tab" aria-selected="false" onclick="filterReqs(&#39;unclear&#39;, this)" class="req-tab px-gutter-md py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md cursor-pointer">Unclear (2)</button>
+                <button role="tab" aria-selected="false" onclick="filterReqs(&#39;conflict&#39;, this)" class="req-tab px-gutter-md py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md cursor-pointer">Conflict (1)</button>
+                <button role="tab" aria-selected="false" onclick="filterReqs(&#39;missing&#39;, this)" class="req-tab px-gutter-md py-1.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md cursor-pointer">Missing (2)</button>
+              </div>
+            </div>
+
+            <!-- Requirement Cards List -->
+            <div id="req-cards-list" class="flex flex-col gap-gutter-md">
+              <!-- Card 1: UNCLEAR (Selected) -->
+              <article data-status="unclear" onclick="highlightEvidence(&#39;REQ-004&#39;, &#39;chars 268–313&#39;, &#39;build an application with advanced security&#39;, &#39;unclear&#39;)" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-unclear dark:border-dark-unclear flex flex-col gap-gutter-md cursor-pointer">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-004</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Advanced Application Security Controls</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Client requested &#34;advanced security&#34; ahead of a Q1 audit without specifying concrete controls (e.g., MFA, RBAC, or field-level encryption).</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-unclear-container dark:bg-dark-unclear-container text-light-on-unclear-container dark:text-dark-on-unclear-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+                    <span class="font-label text-label-sm">Unclear</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">&#34;build an application with advanced security&#34;</p>
+                  <p class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-1">Source: Original Request · chars 268–313</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Ambiguous non-functional requirement; 3 AI interpretations ready.</span>
+                  <a href="../ai-review/AIReview.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">Review AI Suggestions</a>
+                </footer>
+              </article>
+
+              <!-- Card 2: CONFLICT -->
+              <article data-status="conflict" onclick="highlightEvidence(&#39;REQ-006&#39;, &#39;chars 349–401 &amp; 411–475&#39;, &#39;5-page brochure vs 10-section workspace&#39;, &#39;conflict&#39;)" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-conflict dark:hover:border-dark-conflict flex flex-col gap-gutter-md cursor-pointer transition-colors">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-006</span>
+                      <span class="font-mono text-mono-sm px-1.5 py-0.5 rounded bg-light-conflict-container dark:bg-dark-conflict-container text-light-on-conflict-container dark:text-dark-on-conflict-container">CONF-01</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Deliverable Scope: 5-Page Site vs. 10-Section Workspace</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Two contradictory scope statements appear in the same request from Marketing and Operations stakeholders.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-conflict-container dark:bg-dark-conflict-container text-light-on-conflict-container dark:text-dark-on-conflict-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">warning</span>
+                    <span class="font-label text-label-sm">Conflict</span>
+                  </span>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+                  <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                    <span class="font-mono text-mono-sm text-light-conflict dark:text-dark-conflict">Statement A · chars 349–401</span>
+                    <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface mt-1">&#34;our marketing lead wants a fixed 5-page public brochure site&#34;</p>
+                  </div>
+                  <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                    <span class="font-mono text-mono-sm text-light-conflict dark:text-dark-conflict">Statement B · chars 411–475</span>
+                    <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface mt-1">&#34;operations expects a full 10-section authenticated client workspace&#34;</p>
+                  </div>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Mutually exclusive deliverable scopes linked by CONF-01.</span>
+                  <a href="../missing-decisions/MissingDecisionsAndClientQuestions.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">Resolve Conflict</a>
+                </footer>
+              </article>
+
+              <!-- Card 3: CONFIRMED -->
+              <article data-status="confirmed" onclick="highlightEvidence(&#39;REQ-001&#39;, &#39;chars 62–135&#39;, &#39;Clients must be able to export monthly PDF and CSV financial statements&#39;, &#39;confirmed&#39;)" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-confirmed dark:hover:border-dark-confirmed flex flex-col gap-gutter-md cursor-pointer transition-colors">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-001</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Monthly PDF &amp; CSV Statement Export</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Authenticated clients can export monthly financial statements in both PDF and CSV formats from their dashboard.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-sm">Confirmed</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">&#34;Clients must be able to export monthly PDF and CSV financial statements&#34;</p>
+                  <p class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-1">Source: Original Request · chars 62–135</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Explicitly stated functional requirement with clear output formats.</span>
+                  <a href="../requirement-history/RequirementHistory.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">View History</a>
+                </footer>
+              </article>
+
+              <!-- Card 4: CONFIRMED -->
+              <article data-status="confirmed" onclick="highlightEvidence(&#39;REQ-002&#39;, &#39;chars 178–232&#39;, &#39;Google and Microsoft SSO login for all enterprise accounts&#39;, &#39;confirmed&#39;)" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-confirmed dark:hover:border-dark-confirmed flex flex-col gap-gutter-md cursor-pointer transition-colors">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-002</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Google &amp; Microsoft Enterprise SSO</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Enterprise accounts authenticate via Google Workspace or Microsoft Entra ID Single Sign-On.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-sm">Confirmed</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">&#34;Google and Microsoft SSO login for all enterprise accounts&#34;</p>
+                  <p class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-1">Source: Original Request · chars 178–232</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Explicitly stated identity provider requirement.</span>
+                  <a href="../requirement-history/RequirementHistory.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">View History</a>
+                </footer>
+              </article>
+
+              <!-- Card 5: CONFIRMED -->
+              <article data-status="confirmed" onclick="highlightEvidence(&#39;REQ-003&#39;, &#39;chars 490–504&#39;, &#39;March 15, 2027&#39;, &#39;confirmed&#39;)" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-confirmed dark:hover:border-dark-confirmed flex flex-col gap-gutter-md cursor-pointer transition-colors">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-003</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Target Launch Deadline: March 15, 2027</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Hard target launch date specified by Operations.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-sm">Confirmed</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">&#34;March 15, 2027&#34;</p>
+                  <p class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-1">Source: Original Request · chars 490–504</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Explicitly stated schedule constraint.</span>
+                  <a href="../requirement-history/RequirementHistory.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">View History</a>
+                </footer>
+              </article>
+
+              <!-- Card 6: UNCLEAR -->
+              <article data-status="unclear" onclick="highlightEvidence(&#39;REQ-005&#39;, &#39;chars 507–554&#39;, &#39;Make the onboarding flow super fast and intuitive&#39;, &#39;unclear&#39;)" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-unclear dark:hover:border-dark-unclear flex flex-col gap-gutter-md cursor-pointer transition-colors">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-005</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Client Onboarding Flow &amp; Acceptance Threshold</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Subjective phrasing (&#34;super fast and intuitive&#34;) lacks measurable steps, KYC requirements, or completion time targets.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-unclear-container dark:bg-dark-unclear-container text-light-on-unclear-container dark:text-dark-on-unclear-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+                    <span class="font-label text-label-sm">Unclear</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface">&#34;Make the onboarding flow super fast and intuitive&#34;</p>
+                  <p class="font-mono text-mono-sm text-light-outline dark:text-dark-outline mt-1">Source: Original Request · chars 507–554</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Unmeasurable UX goal; requires concrete step definition.</span>
+                  <a href="../ai-review/AIReview.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">Review AI Suggestions</a>
+                </footer>
+              </article>
+
+              <!-- Card 7: MISSING -->
+              <article data-status="missing" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-007</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Data Retention &amp; Regulatory Compliance Standard</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Financial portals typically require SOC 2, PCI-DSS, or GDPR retention policies, none of which are specified.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-missing-container dark:bg-dark-missing-container text-light-on-missing-container dark:text-dark-on-missing-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">remove_circle_outline</span>
+                    <span class="font-label text-label-sm">Missing</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-dashed border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-outline dark:text-dark-outline">No source evidence — not mentioned in the original request.</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Critical compliance gap identified against B2B FinTech baseline.</span>
+                  <a href="../missing-decisions/MissingDecisionsAndClientQuestions.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">Ask Client</a>
+                </footer>
+              </article>
+
+              <!-- Card 8: MISSING -->
+              <article data-status="missing" class="req-card p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+                <header class="flex items-start justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <div class="flex items-center gap-gutter-sm">
+                      <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">REQ-008</span>
+                      <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Accounting &amp; Ledger API Integration Source</h3>
+                    </div>
+                    <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No upstream data source (e.g., QuickBooks, NetSuite, or internal REST API) is named for statement generation.</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-missing-container dark:bg-dark-missing-container text-light-on-missing-container dark:text-dark-on-missing-container shrink-0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">remove_circle_outline</span>
+                    <span class="font-label text-label-sm">Missing</span>
+                  </span>
+                </header>
+                <div class="p-gutter-md rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-dashed border-light-outline-variant dark:border-dark-outline-variant">
+                  <p class="font-mono text-mono-md text-light-outline dark:text-dark-outline">No source evidence — not mentioned in the original request.</p>
+                </div>
+                <footer class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Classification: Missing external dependency required for REQ-001.</span>
+                  <a href="../missing-decisions/MissingDecisionsAndClientQuestions.html" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-state-change font-label text-label-md">Ask Client</a>
+                </footer>
+              </article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      document.getElementById('theme-label').textContent = isDark ? 'Light theme' : 'Dark theme';
+      try { localStorage.setItem('briefready-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function filterReqs(status, btn) {
+      document.querySelectorAll('.req-tab').forEach(t => {
+        t.setAttribute('aria-selected', 'false');
+        t.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+        t.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+      btn.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+
+      document.querySelectorAll('.req-card').forEach(card => {
+        card.style.display = (status === 'all' || card.dataset.status === status) ? 'flex' : 'none';
+      });
+    }
+
+    function highlightEvidence(reqId, offsets, quote, status) {
+      document.querySelectorAll('#original-request-body mark').forEach(m => {
+        m.classList.remove('ring-2', 'ring-light-unclear', 'dark:ring-dark-unclear', 'ring-light-confirmed', 'dark:ring-dark-confirmed', 'ring-light-conflict', 'dark:ring-dark-conflict');
+        if (m.dataset.req === reqId) {
+          m.classList.add('ring-2');
+          if (status === 'confirmed') m.classList.add('ring-light-confirmed', 'dark:ring-dark-confirmed');
+          if (status === 'unclear') m.classList.add('ring-light-unclear', 'dark:ring-dark-unclear');
+          if (status === 'conflict') m.classList.add('ring-light-conflict', 'dark:ring-dark-conflict');
+        }
+      });
+      document.getElementById('active-offset-readout').textContent = `Selected: ${reqId} · ${offsets} ("${quote}")`;
+    }
+
+    function copyOriginalRequest() {
+      const text = document.getElementById('original-request-body').innerText;
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => {}); }
+      const lbl = document.getElementById('copy-req-label');
+      lbl.textContent = 'Copied';
+      setTimeout(() => { lbl.textContent = 'Copy Text'; }, 1500);
+    }
+  </script>
+
+
+</body></html>

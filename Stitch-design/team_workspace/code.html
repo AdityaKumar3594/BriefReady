@@ -1,0 +1,392 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Team Workspace — BriefReady</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#004AC6',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#EEEFFF',
+        'light-secondary': '#495C95',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ACBFFF',
+        'light-on-secondary-container': '#394C84',
+        'light-tertiary': '#943700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#BC4800',
+        'light-on-tertiary-container': '#FFEDE6',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B4C5FF',
+        'light-confirmed': '#15803D',
+        'light-on-confirmed': '#FFFFFF',
+        'light-confirmed-container': '#DCFCE7',
+        'light-on-confirmed-container': '#14532D',
+        'light-unclear': '#B45309',
+        'light-on-unclear': '#FFFFFF',
+        'light-unclear-container': '#FEF3C7',
+        'light-on-unclear-container': '#78350F',
+        'light-conflict': '#B91C1C',
+        'light-on-conflict': '#FFFFFF',
+        'light-conflict-container': '#FEE2E2',
+        'light-on-conflict-container': '#7F1D1D',
+        'light-missing': '#4B5563',
+        'light-on-missing': '#FFFFFF',
+        'light-missing-container': '#F3F4F6',
+        'light-on-missing-container': '#1F2937',
+        'light-ai-suggestion': '#1D4ED8',
+        'light-on-ai-suggestion': '#FFFFFF',
+        'light-ai-suggestion-container': '#DBEAFE',
+        'light-on-ai-suggestion-container': '#1E3A8A',
+        'dark-primary': '#B4C5FF',
+        'dark-on-primary': '#002A78',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#EEEFFF',
+        'dark-secondary': '#B4C5FF',
+        'dark-on-secondary': '#182D63',
+        'dark-secondary-container': '#33467E',
+        'dark-on-secondary-container': '#A4B6F5',
+        'dark-tertiary': '#FFB596',
+        'dark-on-tertiary': '#581E00',
+        'dark-tertiary-container': '#BC4800',
+        'dark-on-tertiary-container': '#FFEDE6',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E1E2ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#0053DB',
+        'dark-confirmed': '#4ADE80',
+        'dark-on-confirmed': '#052E16',
+        'dark-confirmed-container': '#14532D',
+        'dark-on-confirmed-container': '#BBF7D0',
+        'dark-unclear': '#FBBF24',
+        'dark-on-unclear': '#451A03',
+        'dark-unclear-container': '#78350F',
+        'dark-on-unclear-container': '#FEF3C7',
+        'dark-conflict': '#F87171',
+        'dark-on-conflict': '#450A0A',
+        'dark-conflict-container': '#7F1D1D',
+        'dark-on-conflict-container': '#FEE2E2',
+        'dark-missing': '#9CA3AF',
+        'dark-on-missing': '#111827',
+        'dark-missing-container': '#374151',
+        'dark-on-missing-container': '#E5E7EB',
+        'dark-ai-suggestion': '#60A5FA',
+        'dark-on-ai-suggestion': '#172554',
+        'dark-ai-suggestion-container': '#1E3A8A',
+        'dark-on-ai-suggestion-container': '#DBEAFE',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar -->
+    <aside class="w-full lg:w-[240px] shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="text-light-primary-container dark:text-dark-primary shrink-0">
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M7 8.5H17M7 12H13.5M7 15.5H11" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            <circle cx="16.5" cy="15.5" r="2" fill="currentColor"></circle>
+          </svg>
+          <span class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface tracking-tight">BriefReady</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="../requirement-analysis-workspace/RequirementAnalysisWorkspace.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">folder_open</span>
+            <span class="font-label text-label-lg">Projects</span>
+          </a>
+          <a href="../new-analysis/NewAnalysis.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+            <span class="font-label text-label-lg">New Analysis</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" aria-current="page" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">group</span>
+            <span class="font-label text-label-lg">Team Workspace</span>
+          </a>
+          <a href="../editable-project-brief/EditableProjectBrief.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+            <span class="font-label text-label-lg">Templates</span>
+          </a>
+          <a href="../team-workspace/TeamWorkspace.html" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div class="flex flex-col gap-1">
+          <span class="px-gutter-sm font-label text-label-sm text-light-outline dark:text-dark-outline">Workspace</span>
+          <button type="button" class="flex items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-left">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Northstar Digital</span>
+            <span class="material-symbols-outlined text-[18px] text-light-outline dark:text-dark-outline" aria-hidden="true">unfold_more</span>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between px-gutter-sm py-1">
+          <button id="theme-toggle" type="button" onclick="toggleTheme()" class="inline-flex items-center gap-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">light_mode</span>
+            <span id="theme-label" class="font-label text-label-md">Light theme</span>
+          </button>
+          <a href="#" class="inline-flex items-center gap-1 text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-label="Help and documentation">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-1">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-sm">EV</span>
+          <div class="flex flex-col">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Elena Vance</span>
+            <span class="font-body text-body-sm text-light-outline dark:text-dark-outline">Owner</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Navigation -->
+      <header class="h-14 shrink-0 px-page-margin bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-lg">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <a href="../dashboard/Dashboard.html" class="font-label text-label-md hover:text-light-on-surface dark:hover:text-dark-on-surface">Northstar Digital</a>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+          <span class="font-label text-label-md text-light-primary dark:text-dark-primary">Team Workspace</span>
+        </nav>
+
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface font-label text-label-sm border border-light-outline-variant dark:border-dark-outline-variant">EV</span>
+      </header>
+
+      <main class="flex-1 p-page-margin flex flex-col gap-gutter-xl">
+        <header class="flex flex-wrap items-center justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-1">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Northstar Digital — Team Workspace</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Manage project members, role-based approval permissions, shared briefs, and client stakeholders.</p>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-lg cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+            <span>Invite Member</span>
+          </button>
+        </header>
+
+        <!-- Role Permissions Reference -->
+        <section aria-label="Workspace roles" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span class="w-fit px-2.5 py-0.5 rounded-full bg-light-ai-suggestion-container dark:bg-dark-ai-suggestion-container text-light-on-ai-suggestion-container dark:text-dark-on-ai-suggestion-container font-label text-label-sm">Owner</span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Full workspace control, member management, and final brief approval permissions.</p>
+          </article>
+          <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span class="w-fit px-2.5 py-0.5 rounded-full bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container font-label text-label-sm">Editor</span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Can analyse requests, edit requirements, review AI suggestions, and record clarifications.</p>
+          </article>
+          <article class="h-full p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <span class="w-fit px-2.5 py-0.5 rounded-full bg-light-missing-container dark:bg-dark-missing-container text-light-on-missing-container dark:text-dark-on-missing-container font-label text-label-sm">Viewer</span>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Read-only project access to requirement evidence, history timelines, and exported briefs.</p>
+          </article>
+        </section>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Project Members Table -->
+          <section class="xl:col-span-7 flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Project Members (4)</h2>
+            <div class="w-full overflow-x-auto rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline-variant dark:border-dark-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Member</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Role</th>
+                    <th scope="col" class="px-gutter-lg py-gutter-md font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Permissions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Elena Vance</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-light-ai-suggestion-container dark:bg-dark-ai-suggestion-container text-light-on-ai-suggestion-container dark:text-dark-on-ai-suggestion-container font-label text-label-sm">Owner</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Full control &amp; sign-off</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Marcus Chen</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container font-label text-label-sm">Editor</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Analyse &amp; record responses</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Priya Nair</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-light-confirmed-container dark:bg-dark-confirmed-container text-light-on-confirmed-container dark:text-dark-on-confirmed-container font-label text-label-sm">Editor</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Analyse &amp; edit briefs</td>
+                  </tr>
+                  <tr>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">David Park</td>
+                    <td class="px-gutter-lg py-gutter-md"><span class="px-2.5 py-0.5 rounded-full bg-light-missing-container dark:bg-dark-missing-container text-light-on-missing-container dark:text-dark-on-missing-container font-label text-label-sm">Viewer</span></td>
+                    <td class="px-gutter-lg py-gutter-md font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Read-only access</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Shared Projects & Stakeholder Registry -->
+          <section class="xl:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Stakeholder Registry</h2>
+              <div class="p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between">
+                  <div class="flex flex-col">
+                    <span class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Claire Bennett</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">VP Operations · Vanguard Ledger Inc.</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-confirmed dark:text-dark-confirmed">Final Approver</span>
+                </div>
+                <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <div class="flex flex-col">
+                    <span class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Tomás Rivera</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Marketing Lead · Vanguard Ledger Inc.</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-unclear dark:text-dark-unclear">CONF-01 Source</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Shared Projects</h2>
+              <div class="p-gutter-lg rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+                <a href="../requirement-analysis-workspace/RequirementAnalysisWorkspace.html" class="flex items-center justify-between text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                  <span class="font-body text-body-md font-medium">FinTech Client Portal v2</span>
+                  <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">PRJ-042</span>
+                </a>
+                <a href="../requirement-analysis-workspace/RequirementAnalysisWorkspace.html" class="flex items-center justify-between text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                  <span class="font-body text-body-md font-medium">Meridian Billing API</span>
+                  <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">PRJ-039</span>
+                </a>
+                <a href="../editable-project-brief/EditableProjectBrief.html" class="flex items-center justify-between text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary">
+                  <span class="font-body text-body-md font-medium">Kestrel Clinic Scheduling</span>
+                  <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline">PRJ-034</span>
+                </a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      document.getElementById('theme-label').textContent = isDark ? 'Light theme' : 'Dark theme';
+      try { localStorage.setItem('briefready-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+  </script>
+
+
+</body></html>
