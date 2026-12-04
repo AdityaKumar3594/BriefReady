@@ -5,7 +5,11 @@
   "scripts": {
     "dev": "tsx watch --env-file=.env src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "seed:demo": "tsx --env-file=.env src/scripts/seedDemo.ts",
+    "check:invariants": "tsx --env-file=.env src/scripts/checkInvariants.ts",
+    "test:evidence": "tsx --env-file=.env src/scripts/testEvidenceValidator.ts",
+    "test:journey": "tsx --env-file=.env src/scripts/journeyTest.ts"
   },
   "dependencies": {
     "express": "^4.21.2",

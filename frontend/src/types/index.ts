@@ -101,6 +101,14 @@ export interface ConflictGroup {
   clarificationQuestionIds: string[];
   resolutionStatus: 'unresolved' | 'resolved';
   createdAt: string;
+  // Populated by GET /conflicts endpoint
+  memberRequirements?: Array<{
+    _id: string;
+    text: string;
+    status: RequirementStatus;
+    evidenceTraces: EvidenceTrace[];
+    classificationReason: string;
+  }>;
 }
 
 export interface ClarificationQuestion {

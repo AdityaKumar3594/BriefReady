@@ -504,7 +504,7 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
           questionText: q.questionText,
           linkedRequirementIds: linkedIds,
           priority: q.priority,
-          priorityReason: q.priorityReason,
+          priorityReason: q.priorityReason || 'AI-generated clarification question.',
           status: 'open',
         });
         savedQuestions.push(question);
@@ -553,7 +553,7 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
   }
 });
 
-// Get requirements for a project
+// Get requirements for a project — supports ?status=confirmed|unclear|conflict|missing&lifecycle=active
 router.get('/:projectId/requirements', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
@@ -568,10 +568,25 @@ router.get('/:projectId/requirements', requireAuth, async (req: AuthRequest, res
       return;
     }
 
-    const requirements = await Requirement.find({
+    const filter: Record<string, unknown> = {
       projectId: project._id,
       analysisVersionId,
-    });
+    };
+
+    // Optional status filter
+    const statusFilter = req.query.status as string | undefined;
+    const validStatuses = ['confirmed', 'unclear', 'conflict', 'missing'];
+    if (statusFilter && validStatuses.includes(statusFilter)) {
+      filter.status = statusFilter;
+    }
+
+    // Optional lifecycle filter — default active only
+    const lifecycleFilter = req.query.lifecycle as string | undefined;
+    if (lifecycleFilter) {
+      filter.lifecycleState = lifecycleFilter;
+    }
+
+    const requirements = await Requirement.find(filter).sort({ status: 1, createdAt: 1 });
 
     res.json({ requirements });
   } catch (error) {
@@ -687,7 +702,7 @@ router.post('/:projectId/clarification-questions/:questionId/responses', require
   }
 });
 
-// Get conflicts
+// Get conflicts — populate member requirements so the UI can show quotations
 router.get('/:projectId/conflicts', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
@@ -697,9 +712,180 @@ router.get('/:projectId/conflicts', requireAuth, async (req: AuthRequest, res: R
     }
 
     const conflicts = await ConflictGroup.find({ projectId: project._id });
-    res.json({ conflicts });
+
+    // Populate member requirements so the workspace can display both sides
+    const populated = await Promise.all(
+      conflicts.map(async (cg) => {
+        const memberRequirements = await Requirement.find({
+          _id: { $in: cg.memberRequirementIds },
+        }).select('text status evidenceTraces classificationReason');
+        return { ...cg.toObject(), memberRequirements };
+      })
+    );
+
+    res.json({ conflicts: populated });
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch conflicts' });
+  }
+});
+
+// GET /api/projects/:projectId/analysis  — returns current analysis version + summary
+router.get('/:projectId/analysis', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
+    if (!project || !role) {
+      res.status(404).json({ error: 'Project not found' });
+      return;
+    }
+
+    if (!project.currentAnalysisVersionId) {
+      res.json({ analysis: null, message: 'No analysis has been run yet' });
+      return;
+    }
+
+    const analysisVersion = await AnalysisVersion.findById(project.currentAnalysisVersionId);
+    if (!analysisVersion) {
+      res.json({ analysis: null, message: 'Analysis version not found' });
+      return;
+    }
+
+    const requirements = await Requirement.find({
+      projectId: project._id,
+      analysisVersionId: project.currentAnalysisVersionId,
+      lifecycleState: 'active',
+    });
+
+    const counts = {
+      confirmed: requirements.filter((r) => r.status === 'confirmed').length,
+      unclear: requirements.filter((r) => r.status === 'unclear').length,
+      conflict: requirements.filter((r) => r.status === 'conflict').length,
+      missing: requirements.filter((r) => r.status === 'missing').length,
+      total: requirements.length,
+    };
+
+    res.json({ analysis: analysisVersion, counts });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch analysis' });
+  }
+});
+
+// GET /api/projects/:projectId/analysis/:analysisId — specific version
+router.get('/:projectId/analysis/:analysisId', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
+    if (!project || !role) {
+      res.status(404).json({ error: 'Project not found' });
+      return;
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.analysisId as string)) {
+      res.status(400).json({ error: 'Invalid analysis ID' });
+      return;
+    }
+
+    const analysisVersion = await AnalysisVersion.findOne({
+      _id: req.params.analysisId,
+      projectId: project._id,
+    });
+
+    if (!analysisVersion) {
+      res.status(404).json({ error: 'Analysis version not found' });
+      return;
+    }
+
+    const requirements = await Requirement.find({
+      projectId: project._id,
+      analysisVersionId: analysisVersion._id,
+    });
+
+    const conflictGroups = await ConflictGroup.find({
+      projectId: project._id,
+      analysisVersionId: analysisVersion._id,
+    });
+
+    const questions = await ClarificationQuestion.find({
+      projectId: project._id,
+    }).sort({ priority: 1 });
+
+    res.json({ analysisVersion, requirements, conflictGroups, questions });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch analysis version' });
+  }
+});
+
+// GET /api/projects/:projectId/requirements/:requirementId — single requirement with evidence
+router.get('/:projectId/requirements/:requirementId', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
+    if (!project || !role) {
+      res.status(404).json({ error: 'Project not found' });
+      return;
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(req.params.requirementId as string)) {
+      res.status(400).json({ error: 'Invalid requirement ID' });
+      return;
+    }
+
+    const requirement = await Requirement.findOne({
+      _id: req.params.requirementId,
+      projectId: project._id,
+    });
+
+    if (!requirement) {
+      res.status(404).json({ error: 'Requirement not found' });
+      return;
+    }
+
+    // Fetch associated evidence records
+    const evidenceIds = requirement.evidenceTraces.map((t) => t.sourceRecordId);
+    const evidenceRecords = await EvidenceRecord.find({ _id: { $in: evidenceIds } });
+
+    res.json({ requirement, evidenceRecords });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch requirement' });
+  }
+});
+
+// PATCH /api/projects/:projectId/category — confirm or modify category
+router.patch('/:projectId/category', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!, 'editor');
+    if (!project || !role) {
+      res.status(404).json({ error: 'Project not found or insufficient access' });
+      return;
+    }
+
+    const schema = z.object({
+      confirmedCategory: z.string().min(1),
+      status: z.enum(['confirmed', 'needs_clarification']),
+    });
+
+    const { confirmedCategory, status } = schema.parse(req.body);
+
+    const updated = await Project.findByIdAndUpdate(
+      project._id,
+      { confirmedCategory, categoryStatus: status },
+      { new: true }
+    );
+
+    await AuditEvent.create({
+      workspaceId: project.workspaceId,
+      projectId: project._id,
+      actorUserId: req.userId,
+      eventType: 'category.confirmed',
+      targetType: 'project',
+      targetId: project._id,
+      changeMetadata: { confirmedCategory, status },
+    });
+
+    res.json({ confirmedCategory, categoryStatus: status, project: updated });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ error: 'Validation failed', details: error.errors });
+      return;
+    }
+    res.status(500).json({ error: 'Failed to update category' });
   }
 });
 
