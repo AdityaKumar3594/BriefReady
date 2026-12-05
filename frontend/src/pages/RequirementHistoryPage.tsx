@@ -2,7 +2,16 @@ import { useParams, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { projectApi } from '@/lib/api';
-import { AnalysisVersion, AuditEvent } from '@/types';
+import { AnalysisVersion } from '@/types';
+
+interface AuditEventEnriched {
+  _id: string;
+  eventType: string;
+  actorUserId: string;
+  actorDisplayName?: string;
+  createdAt: string;
+  changeMetadata?: Record<string, unknown>;
+}
 
 export default function RequirementHistoryPage() {
   const { projectId } = useParams<{ projectId: string }>();
@@ -20,7 +29,7 @@ export default function RequirementHistoryPage() {
     queryKey: ['audit', projectId],
     queryFn: async () => {
       const res = await projectApi.getAudit(projectId!);
-      return res.data as { events: AuditEvent[] };
+      return res.data as { events: AuditEventEnriched[] };
     },
     enabled: !!projectId,
   });
@@ -97,6 +106,11 @@ export default function RequirementHistoryPage() {
                     <span className="font-mono text-xs bg-surface-container px-2 py-0.5 rounded text-on-surface-variant">
                       {event.eventType}
                     </span>
+                    {event.actorDisplayName && (
+                      <span className="ml-2 text-body-sm text-on-surface-variant">
+                        by {event.actorDisplayName}
+                      </span>
+                    )}
                   </div>
                 </div>
               ))}

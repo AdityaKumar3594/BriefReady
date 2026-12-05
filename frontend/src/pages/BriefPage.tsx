@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Eye, EyeOff, FileText, Sparkles, Copy, Save } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, FileText, Sparkles, Copy, Save, AlertTriangle, RefreshCw } from 'lucide-react';
 import { projectApi } from '@/lib/api';
 import { Project, BriefDraft, BriefSection } from '@/types';
 
@@ -31,6 +31,62 @@ function SectionEditor({
   );
 }
 
+// ─── Conflict recovery panel ──────────────────────────────────────────────────
+
+interface ConflictState {
+  serverSections: BriefSection[];
+  serverRevision: number;
+  localSections: BriefSection[];
+}
+
+function BriefConflictPanel({
+  conflict,
+  onKeepMine,
+  onUseServer,
+  onDismiss,
+}: {
+  conflict: ConflictState;
+  onKeepMine: () => void;
+  onUseServer: () => void;
+  onDismiss: () => void;
+}) {
+  return (
+    <div className="mb-5 p-4 rounded-lg bg-conflict-container border border-conflict/40">
+      <div className="flex items-start gap-3">
+        <AlertTriangle size={18} className="shrink-0 mt-0.5 text-conflict" />
+        <div className="flex-1">
+          <p className="text-body-md font-medium text-conflict-on-container">
+            Concurrent edit conflict — the brief was saved by another editor while you were editing.
+          </p>
+          <p className="text-body-sm text-conflict-on-container opacity-80 mt-1">
+            Server is at revision {conflict.serverRevision}. Choose which version to keep:
+          </p>
+          <div className="flex flex-wrap gap-2 mt-3">
+            <button
+              onClick={onKeepMine}
+              className="px-3 py-1.5 bg-confirmed-container text-confirmed-on-container text-label-md rounded hover:opacity-90"
+            >
+              Keep my edits (overwrite server)
+            </button>
+            <button
+              onClick={onUseServer}
+              className="px-3 py-1.5 border border-outline text-on-surface-variant text-label-md rounded hover:bg-surface-container"
+            >
+              Use server version (discard my edits)
+            </button>
+            <button
+              onClick={onDismiss}
+              className="px-3 py-1.5 border border-outline text-on-surface-variant text-label-md rounded hover:bg-surface-container"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BriefPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const queryClient = useQueryClient();
@@ -38,7 +94,11 @@ export default function BriefPage() {
   const [sections, setSections] = useState<BriefSection[]>([]);
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved' | 'error'>('saved');
   const [currentRevision, setCurrentRevision] = useState(1);
+  const [conflict, setConflict] = useState<ConflictState | null>(null);
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Keep a ref to the latest sections for the autosave closure
+  const sectionsRef = useRef(sections);
+  useEffect(() => { sectionsRef.current = sections; }, [sections]);
 
   const { data: projectData } = useQuery({
     queryKey: ['project', projectId],
@@ -62,6 +122,7 @@ export default function BriefPage() {
     if (briefData?.brief) {
       setSections(briefData.brief.sections);
       setCurrentRevision(briefData.brief.revision);
+      setConflict(null);
     }
   }, [briefData]);
 
@@ -73,9 +134,24 @@ export default function BriefPage() {
     onSuccess: (data) => {
       setSaveStatus('saved');
       setCurrentRevision(data.brief.revision);
+      setConflict(null);
       queryClient.invalidateQueries({ queryKey: ['brief', projectId, viewType] });
     },
-    onError: () => {
+    onError: (err: unknown) => {
+      const response = (err as { response?: { status?: number; data?: { currentRevision?: number } } }).response;
+      if (response?.status === 409 && response.data?.currentRevision != null) {
+        // 409 conflict — fetch the server version and present recovery UI
+        projectApi.getBrief(projectId!, viewType).then((r) => {
+          const serverBrief = (r.data as { brief: BriefDraft | null }).brief;
+          if (serverBrief) {
+            setConflict({
+              serverSections: serverBrief.sections,
+              serverRevision: serverBrief.revision,
+              localSections: sectionsRef.current,
+            });
+          }
+        }).catch(() => {/* non-fatal */});
+      }
       setSaveStatus('error');
     },
   });
@@ -89,6 +165,7 @@ export default function BriefPage() {
       setSections(data.brief.sections);
       setCurrentRevision(data.brief.revision);
       setSaveStatus('saved');
+      setConflict(null);
     },
   });
 
@@ -99,8 +176,23 @@ export default function BriefPage() {
     if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
     autoSaveTimer.current = setTimeout(() => {
       setSaveStatus('saving');
-      saveMutation.mutate({ sections, viewType, revision: currentRevision });
+      saveMutation.mutate({ sections: sectionsRef.current, viewType, revision: currentRevision });
     }, 2000);
+  };
+
+  // Conflict resolution handlers
+  const handleKeepMine = () => {
+    if (!conflict) return;
+    // Force-save with the server's revision to win the conflict
+    saveMutation.mutate({ sections: conflict.localSections, viewType, revision: conflict.serverRevision });
+  };
+
+  const handleUseServer = () => {
+    if (!conflict) return;
+    setSections(conflict.serverSections);
+    setCurrentRevision(conflict.serverRevision);
+    setSaveStatus('saved');
+    setConflict(null);
   };
 
   const copyBrief = () => {
@@ -116,7 +208,7 @@ export default function BriefPage() {
     saved: 'Saved',
     saving: 'Saving…',
     unsaved: 'Unsaved changes',
-    error: 'Save failed',
+    error: conflict ? 'Conflict — resolve below' : 'Save failed',
   };
 
   if (isLoading) {
@@ -202,6 +294,16 @@ export default function BriefPage() {
         </div>
       </div>
 
+      {/* Conflict recovery panel */}
+      {conflict && (
+        <BriefConflictPanel
+          conflict={conflict}
+          onKeepMine={handleKeepMine}
+          onUseServer={handleUseServer}
+          onDismiss={() => setConflict(null)}
+        />
+      )}
+
       {/* Warning for client view */}
       {viewType === 'client' && (
         <div className="mb-5 p-3 rounded bg-ai-suggestion-container text-ai-suggestion-on-container text-body-sm">
@@ -250,6 +352,12 @@ export default function BriefPage() {
                 />
               ))}
           </div>
+          {project?.analysisStale && (
+            <div className="mt-6 p-3 rounded bg-unclear-container text-unclear-on-container text-body-sm flex items-center gap-2">
+              <RefreshCw size={14} className="shrink-0" />
+              New evidence has been added since the last analysis. Consider re-running analysis to update this brief.
+            </div>
+          )}
         </div>
       )}
     </div>

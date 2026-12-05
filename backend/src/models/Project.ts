@@ -12,6 +12,12 @@ export interface IProject extends Document {
   categoryStatus: CategoryStatus;
   confirmedCategory?: string;
   currentAnalysisVersionId?: mongoose.Types.ObjectId;
+  /**
+   * True when new evidence has been added after the last successful analysis.
+   * Cleared by a successful reanalysis. Derived from evidence changes, not from
+   * comparing evidenceRecordIds snapshots, so it is a soft hint for the UI.
+   */
+  analysisStale: boolean;
   revision: number;
   createdAt: Date;
   updatedAt: Date;
@@ -32,6 +38,7 @@ const projectSchema = new Schema<IProject>({
   },
   confirmedCategory: { type: String, trim: true },
   currentAnalysisVersionId: { type: Schema.Types.ObjectId, ref: 'AnalysisVersion' },
+  analysisStale: { type: Boolean, default: false },
   revision: { type: Number, default: 1 },
   deletedAt: { type: Date },
 }, {

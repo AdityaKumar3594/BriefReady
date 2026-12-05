@@ -5,6 +5,8 @@ import RegisterPage from '@/pages/RegisterPage';
 import DashboardPage from '@/pages/DashboardPage';
 import NewAnalysisPage from '@/pages/NewAnalysisPage';
 import AnalysisWorkspacePage from '@/pages/AnalysisWorkspacePage';
+import AISuggestionsPage from '@/pages/AISuggestionsPage';
+import MissingDecisionsPage from '@/pages/MissingDecisionsPage';
 import BriefPage from '@/pages/BriefPage';
 import RequirementHistoryPage from '@/pages/RequirementHistoryPage';
 import TeamWorkspacePage from '@/pages/TeamWorkspacePage';
@@ -39,6 +41,8 @@ export default function App() {
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="new-analysis" element={<NewAnalysisPage />} />
                 <Route path="projects/:projectId" element={<AnalysisWorkspacePage />} />
+                <Route path="projects/:projectId/suggestions" element={<AISuggestionsPage />} />
+                <Route path="projects/:projectId/questions" element={<MissingDecisionsPage />} />
                 <Route path="projects/:projectId/brief" element={<BriefPage />} />
                 <Route path="projects/:projectId/history" element={<RequirementHistoryPage />} />
                 <Route path="workspace/:workspaceId/team" element={<TeamWorkspacePage />} />

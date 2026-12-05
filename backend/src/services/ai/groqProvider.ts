@@ -1,5 +1,5 @@
 import Groq from 'groq-sdk';
-import { AnalysisProvider, AnalysisInput, CategoryInput } from './types.js';
+import { AnalysisProvider, AnalysisInput, CategoryInput, InterpretationInput, InterpretationResult } from './types.js';
 
 // ─── Prompts ────────────────────────────────────────────────────────────────
 
@@ -8,7 +8,7 @@ const CATEGORY_SYSTEM = `You are a requirements analyst. Your only job is to out
 Output this exact shape:
 {"suggestedCategory":"<name>","confidence":<0.0-1.0>,"rationale":"<one sentence>"}
 
-Available categories: "E-commerce", "Portfolio website", "SaaS", "Mobile app", "API", "Corporate website", "Marketplace", "Dashboard/Analytics tool", "Internal tool", "Other"`;
+Available categories: "E-commerce", "Portfolio website", "Website", "SaaS", "Mobile app", "API", "Custom software", "Corporate website", "Marketplace", "Dashboard/Analytics tool", "Internal tool", "Other"`;
 
 // Compact schema — fits in the 1000 OTPM limit on the free Groq tier.
 // Fields are intentionally minimal; the route normalises them to full schema.
@@ -23,6 +23,20 @@ Rules:
 
 Output this exact shape:
 {"requirements":[{"text":"string","status":"confirmed","evidenceQuote":"exact substring","startOffset":0,"endOffset":5,"type":"functional","reason":"brief","confidence":0.9}],"questions":[{"q":"string","priority":"blocker|important|optional"}]}`;
+
+// Interpretation prompt for unclear requirements (Phase 3)
+const INTERPRETATION_SYSTEM = `You are a requirements analyst. Given an ambiguous requirement, propose concrete specific interpretations.
+Output ONLY a JSON object — no markdown, no code fences, no thinking tags, no prose.
+
+Rules:
+- Each suggestion must be a concrete, implementable interpretation of the ambiguous wording.
+- Do NOT invent features the client did not hint at.
+- List any assumptions explicitly.
+- Keep suggestions distinct from each other.
+- Output 2–4 suggestions maximum.
+
+Output this exact shape:
+{"suggestions":[{"interpretation":"string","explanation":"one sentence why this interpretation fits","assumptions":["assumption 1"],"confidence":0.85}]}`;
 
 // ─── JSON extraction ─────────────────────────────────────────────────────────
 
@@ -360,5 +374,43 @@ export class GroqProvider implements AnalysisProvider {
 
     const raw = unwrapAnalysis(parseFromChoice(response.choices[0], 'analysis'));
     return normaliseAnalysis(raw, input.evidenceRecordId);
+  }
+
+  async interpretRequirement(input: InterpretationInput): Promise<InterpretationResult> {
+    const userContent =
+      `Ambiguous requirement:\n"${input.requirementText}"\n\n` +
+      `Original source wording:\n"${input.originalSourceText}"\n\n` +
+      `Project category: ${input.category || 'Unknown'}\n\n` +
+      `Propose 2–4 concrete interpretations of what this requirement could specifically mean.`;
+
+    const response = await this.complete(
+      [
+        { role: 'system', content: INTERPRETATION_SYSTEM },
+        { role: 'user', content: userContent },
+      ],
+      true
+    );
+
+    const parsed = parseFromChoice(response.choices[0], 'interpretation') as {
+      suggestions?: Array<{
+        interpretation: string;
+        explanation: string;
+        assumptions?: string[];
+        confidence?: number;
+      }>;
+    };
+
+    const rawSuggestions = Array.isArray(parsed?.suggestions) ? parsed.suggestions : [];
+
+    return {
+      suggestions: rawSuggestions.map((s) => ({
+        interpretation: String(s.interpretation ?? ''),
+        explanation: String(s.explanation ?? 'AI-proposed interpretation.'),
+        assumptions: Array.isArray(s.assumptions) ? s.assumptions.map(String) : [],
+        confidence: typeof s.confidence === 'number'
+          ? Math.min(1, Math.max(0, s.confidence > 1 ? s.confidence / 100 : s.confidence))
+          : 0.75,
+      })),
+    };
   }
 }

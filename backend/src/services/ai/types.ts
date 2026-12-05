@@ -83,9 +83,27 @@ export interface CategoryInput {
   requestText: string;
 }
 
+export interface InterpretationInput {
+  requirementText: string;
+  originalSourceText: string;
+  category?: string;
+}
+
+export interface InterpretationSuggestion {
+  interpretation: string;
+  explanation: string;
+  assumptions: string[];
+  confidence: number;
+}
+
+export interface InterpretationResult {
+  suggestions: InterpretationSuggestion[];
+}
+
 export interface AnalysisProvider {
   id: string;
   modelId: string;
   suggestCategory(input: CategoryInput): Promise<unknown>;
   analyzeRequest(input: AnalysisInput): Promise<unknown>;
+  interpretRequirement(input: InterpretationInput): Promise<InterpretationResult>;
 }

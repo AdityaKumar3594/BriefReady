@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Play, FileText, AlertTriangle, CheckCircle, HelpCircle,
@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { projectApi } from '@/lib/api';
 import {
-  Project, Requirement, ClarificationQuestion, EvidenceRecord,
+  Project, Requirement, ClarificationQuestion, EvidenceRecord, CompletenessSummary,
 } from '@/types';
 import { StatusBadge, PriorityBadge } from '@/components/ui/StatusBadge';
 import clsx from 'clsx';
@@ -284,6 +284,16 @@ export default function AnalysisWorkspacePage() {
     enabled: !!projectId,
   });
 
+  // Phase 3: completeness summary
+  const { data: completenessData } = useQuery({
+    queryKey: ['completeness', projectId],
+    queryFn: async () => {
+      const res = await projectApi.getCompleteness(projectId!);
+      return res.data as { summary: CompletenessSummary; results: unknown[] };
+    },
+    enabled: !!projectId,
+  });
+
   // ── Mutations ──────────────────────────────────────────────────────────────
   const analyseMutation = useMutation({
     mutationFn: async () => {
@@ -331,14 +341,19 @@ export default function AnalysisWorkspacePage() {
   });
 
   // ── Derived data ───────────────────────────────────────────────────────────
+  const navigate = useNavigate();
   const project = projectData?.project;
   const role = projectData?.role;
   const requirements = requirementsData?.requirements ?? [];
   const questions = questionsData?.questions ?? [];
   const conflicts = conflictsData?.conflicts ?? [];
+  const completeness = completenessData?.summary;
   const originalEvidence = evidenceData?.evidenceRecords?.find(
     (r) => r.sourceType === 'original_request'
   );
+
+  const unclearCount = requirements.filter((r) => r.status === 'unclear').length;
+  const openQuestionsCount = questions.filter((q) => q.status === 'open').length;
 
   const statuses = ['confirmed', 'unclear', 'conflict', 'missing'] as const;
   const counts = {
@@ -412,6 +427,80 @@ export default function AnalysisWorkspacePage() {
           </div>
         </div>
       </header>
+
+      {/* ── Phase 3 Sub-navigation ── */}
+      <nav className="px-6 py-2 bg-surface-container-low border-b border-outline-variant shrink-0 flex flex-wrap items-center gap-1">
+        <span className="font-label text-label-sm text-on-surface px-3 py-1 rounded bg-surface-container-high">
+          Analysis Workspace
+        </span>
+        <button
+          onClick={() => navigate(`/projects/${projectId}/suggestions`)}
+          className="flex items-center gap-1.5 px-3 py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-md transition-colors"
+        >
+          AI Review
+          {unclearCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-unclear-container text-unclear-on-container text-label-sm font-medium">
+              {unclearCount}
+            </span>
+          )}
+        </button>
+        <button
+          onClick={() => navigate(`/projects/${projectId}/questions`)}
+          className="flex items-center gap-1.5 px-3 py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-md transition-colors"
+        >
+          Client Questions
+          {openQuestionsCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-missing-container text-missing-on-container text-label-sm font-medium">
+              {openQuestionsCount}
+            </span>
+          )}
+        </button>
+        <Link
+          to={`/projects/${projectId}/brief`}
+          className="px-3 py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-md transition-colors"
+        >
+          Project Brief
+        </Link>
+        <Link
+          to={`/projects/${projectId}/history`}
+          className="px-3 py-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container text-label-md transition-colors"
+        >
+          History
+        </Link>
+      </nav>
+
+      {/* ── Phase 3 Completeness summary bar ── */}
+      {completeness && completeness.total > 0 && (
+        <div className="px-6 py-2 bg-surface-container shrink-0 border-b border-outline-variant flex flex-wrap items-center gap-3 text-label-sm">
+          <span className="text-on-surface-variant font-medium">Checklist:</span>
+          {completeness.satisfied > 0 && (
+            <span className="flex items-center gap-1 text-confirmed">
+              <CheckCircle size={12} /> {completeness.satisfied} addressed
+            </span>
+          )}
+          {completeness.mentioned_unclear > 0 && (
+            <span className="flex items-center gap-1 text-unclear">
+              <HelpCircle size={12} /> {completeness.mentioned_unclear} unclear
+            </span>
+          )}
+          {completeness.in_conflict > 0 && (
+            <span className="flex items-center gap-1 text-conflict">
+              <AlertTriangle size={12} /> {completeness.in_conflict} conflicting
+            </span>
+          )}
+          {completeness.missing > 0 && (
+            <span className="flex items-center gap-1 text-on-surface-variant">
+              {completeness.missing} missing
+            </span>
+          )}
+          <button
+            onClick={() => navigate(`/projects/${projectId}/questions`)}
+            className="ml-auto text-primary hover:underline"
+          >
+            View client questions →
+          </button>
+        </div>
+      )}
 
       {/* ── Category confirmation banner ── */}
       {project.categorySuggestion && project.categoryStatus === 'pending' && !categoryEdit && (

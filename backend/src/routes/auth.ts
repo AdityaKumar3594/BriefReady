@@ -49,11 +49,14 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
 
     const token = signToken({ userId: user._id.toString(), email: user.email });
 
+    // ADR-0038: httpOnly cookie is the primary session mechanism.
+    // The token is NOT returned in the body to avoid JavaScript-accessible storage.
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      path: '/',
     });
 
     res.status(201).json({
@@ -62,7 +65,10 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
         email: user.email,
         displayName: user.displayName,
       },
-      token,
+      // token omitted — use the httpOnly cookie for authenticated requests.
+      // A token body field is kept for local development tools (Postman, etc.)
+      // only when NODE_ENV !== 'production'.
+      ...(process.env.NODE_ENV !== 'production' && { token }),
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -95,8 +101,9 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: '/',
     });
 
     res.json({
@@ -105,7 +112,7 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
         email: user.email,
         displayName: user.displayName,
       },
-      token,
+      ...(process.env.NODE_ENV !== 'production' && { token }),
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -118,7 +125,12 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
 });
 
 router.post('/logout', (_req: Request, res: Response): void => {
-  res.clearCookie('token');
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+    path: '/',
+  });
   res.json({ message: 'Logged out successfully' });
 });
 

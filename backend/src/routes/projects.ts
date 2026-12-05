@@ -12,7 +12,6 @@ import { AnalysisVersion } from '../models/AnalysisVersion.js';
 import { BriefDraft } from '../models/BriefDraft.js';
 import { AuditEvent } from '../models/AuditEvent.js';
 import { Stakeholder } from '../models/Stakeholder.js';
-import { Workspace } from '../models/Workspace.js';
 import { requireAuth, AuthRequest } from '../middleware/auth.js';
 import { GroqProvider } from '../services/ai/groqProvider.js';
 import {
@@ -26,39 +25,10 @@ import {
   EvidenceValidationError,
 } from '../services/ai/evidenceValidator.js';
 import { getChecklistForCategory } from '../services/ai/domainChecklists.js';
+import { getProjectWithAccess } from '../lib/projectAccess.js';
+import { Workspace } from '../models/Workspace.js';
 
 const router = Router();
-
-// Helper: verify project belongs to user's workspace
-async function getProjectWithAccess(
-  projectId: string | string[],
-  userId: string,
-  requiredRole: 'viewer' | 'editor' | 'owner' = 'viewer'
-): Promise<{ project: InstanceType<typeof Project> | null; role: string | null }> {
-  const id = Array.isArray(projectId) ? projectId[0] : projectId;
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    return { project: null, role: null };
-  }
-
-  const project = await Project.findOne({ _id: id, deletedAt: { $exists: false } });
-  if (!project) return { project: null, role: null };
-
-  const workspace = await Workspace.findById(project.workspaceId);
-  if (!workspace) return { project: null, role: null };
-
-  const member = workspace.members.find(
-    (m) => m.userId.toString() === userId && m.status === 'active'
-  );
-  if (!member) return { project: null, role: null };
-
-  const hierarchy = { owner: 3, editor: 2, viewer: 1 };
-  const memberLevel = hierarchy[member.role as 'owner' | 'editor' | 'viewer'] ?? 0;
-  const requiredLevel = hierarchy[requiredRole];
-
-  if (memberLevel < requiredLevel) return { project: null, role: member.role };
-
-  return { project, role: member.role };
-}
 
 // ─── Project CRUD ───────────────────────────────────────────────────────────
 
@@ -215,8 +185,10 @@ router.post('/:projectId/evidence', requireAuth, async (req: AuthRequest, res: R
       recordedByUserId: req.userId,
     });
 
-    // Mark current analysis as stale (project needs reanalysis)
-    await Project.findByIdAndUpdate(project._id, { $unset: { staleAnalysis: 1 } });
+    // Mark current analysis as stale so the UI can prompt for reanalysis (ADR-0005)
+    if (project.currentAnalysisVersionId) {
+      await Project.findByIdAndUpdate(project._id, { analysisStale: true });
+    }
 
     await AuditEvent.create({
       workspaceId: project.workspaceId,
@@ -518,9 +490,10 @@ router.post('/:projectId/analyse', requireAuth, async (req: AuthRequest, res: Re
       clarificationQuestionIds: savedQuestions.map((q) => q._id),
     });
 
-    // Update project with current analysis version
+    // Update project with current analysis version and clear staleness flag
     await Project.findByIdAndUpdate(project._id, {
       currentAnalysisVersionId: analysisVersion._id,
+      analysisStale: false,
       $inc: { revision: 1 },
     });
 
@@ -936,16 +909,11 @@ router.post('/:projectId/requirements/:requirementId/proposals', requireAuth, as
   }
 });
 
-// Approve proposal (owner only)
+// Approve proposal (owner only) — ADR-0005: creates new Requirement version
 router.post('/:projectId/proposals/:proposalId/approve', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
+    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!, 'owner');
     if (!project || !role) {
-      res.status(404).json({ error: 'Project not found' });
-      return;
-    }
-
-    if (role !== 'owner') {
       res.status(403).json({ error: 'Only workspace owners can approve proposals' });
       return;
     }
@@ -967,7 +935,7 @@ router.post('/:projectId/proposals/:proposalId/approve', requireAuth, async (req
       return;
     }
 
-    // ADR-0005: Create new version, mark old one superseded
+    // ADR-0005: Create new version, preserve original, mark old superseded
     const newRequirement = await Requirement.create({
       projectId: project._id,
       analysisVersionId: baseRequirement.analysisVersionId,
@@ -984,19 +952,23 @@ router.post('/:projectId/proposals/:proposalId/approve', requireAuth, async (req
       supersedesRequirementId: baseRequirement._id,
     });
 
-    // Mark old requirement as superseded
+    // Mark old requirement superseded — never delete, never overwrite
     await Requirement.findByIdAndUpdate(baseRequirement._id, {
       lifecycleState: 'superseded',
       supersededById: newRequirement._id,
     });
 
-    // Update proposal
-    await RequirementProposal.findByIdAndUpdate(proposal._id, {
-      status: 'approved',
-      approvedByOwnerId: req.userId,
-      approvedAt: new Date(),
-      resultingRequirementId: newRequirement._id,
-    });
+    // Record approval on the proposal
+    const updatedProposal = await RequirementProposal.findByIdAndUpdate(
+      proposal._id,
+      {
+        status: 'approved',
+        approvedByOwnerId: new mongoose.Types.ObjectId(req.userId),
+        approvedAt: new Date(),
+        resultingRequirementId: newRequirement._id,
+      },
+      { new: true }
+    );
 
     await AuditEvent.create({
       workspaceId: project.workspaceId,
@@ -1008,11 +980,14 @@ router.post('/:projectId/proposals/:proposalId/approve', requireAuth, async (req
       changeMetadata: {
         newRequirementId: newRequirement._id,
         supersededId: baseRequirement._id,
+        logicalRequirementId: baseRequirement.logicalRequirementId,
+        newVersionNumber: newRequirement.versionNumber,
       },
     });
 
-    res.json({ proposal: await RequirementProposal.findById(proposal._id), newRequirement });
+    res.json({ proposal: updatedProposal, newRequirement });
   } catch (error) {
+    console.error('Approve proposal error:', error);
     res.status(500).json({ error: 'Failed to approve proposal' });
   }
 });
@@ -1020,24 +995,43 @@ router.post('/:projectId/proposals/:proposalId/approve', requireAuth, async (req
 // Reject proposal (owner only)
 router.post('/:projectId/proposals/:proposalId/reject', requireAuth, async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!);
+    const { project, role } = await getProjectWithAccess(req.params.projectId, req.userId!, 'owner');
     if (!project || !role) {
-      res.status(404).json({ error: 'Project not found' });
-      return;
-    }
-
-    if (role !== 'owner') {
       res.status(403).json({ error: 'Only workspace owners can reject proposals' });
       return;
     }
 
-    await RequirementProposal.findOneAndUpdate(
+    const schema = z.object({ reason: z.string().max(1000).optional() });
+    const { reason } = schema.parse(req.body);
+
+    const proposal = await RequirementProposal.findOneAndUpdate(
       { _id: req.params.proposalId, projectId: project._id, status: 'pending' },
-      { status: 'rejected', approvedByOwnerId: req.userId, approvedAt: new Date() }
+      { status: 'rejected' },
+      { new: true }
     );
 
-    res.json({ message: 'Proposal rejected' });
+    if (!proposal) {
+      res.status(404).json({ error: 'Pending proposal not found' });
+      return;
+    }
+
+    await AuditEvent.create({
+      workspaceId: project.workspaceId,
+      projectId: project._id,
+      actorUserId: req.userId,
+      eventType: 'proposal.rejected',
+      targetType: 'requirement_proposal',
+      targetId: proposal._id,
+      changeMetadata: { reason },
+    });
+
+    res.json({ proposal, message: 'Proposal rejected' });
   } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).json({ error: 'Validation failed', details: error.errors });
+      return;
+    }
+    console.error('Reject proposal error:', error);
     res.status(500).json({ error: 'Failed to reject proposal' });
   }
 });
@@ -1060,7 +1054,6 @@ router.get('/:projectId/brief', requireAuth, async (req: AuthRequest, res: Respo
     res.status(500).json({ error: 'Failed to fetch brief' });
   }
 });
-
 const updateBriefSchema = z.object({
   sections: z.array(z.object({
     key: z.string(),
@@ -1208,8 +1201,28 @@ router.post('/:projectId/brief/generate', requireAuth, async (req: AuthRequest, 
       },
     ];
 
-    // For client view, strip internal metadata
-    const clientSections = viewType === 'client' ? sections : sections;
+    // For client view: strip internal-only metadata from section content.
+    // Internal sections that contain AI confidence, private analysis notes,
+    // classification reasons, and unclear/conflict details are removed or
+    // replaced with neutral placeholder text.
+    const clientSections = viewType === 'client'
+      ? sections.map((s) => {
+          if (s.key === 'exclusions') {
+            // Client view shows only missing decisions, not internal unclear/conflict detail
+            return {
+              ...s,
+              content: missingList
+                ? `The following decisions have not yet been confirmed:\n${missingList}`
+                : 'No unresolved decisions at this time',
+            };
+          }
+          if (s.key === 'functional' || s.key === 'non-functional') {
+            // For client view, only include the confirmed items (already filtered above)
+            return s;
+          }
+          return s;
+        })
+      : sections;
 
     const existingBrief = await BriefDraft.findOne({ projectId: project._id, viewType });
     if (existingBrief) {
@@ -1296,7 +1309,23 @@ router.get('/:projectId/audit', requireAuth, async (req: AuthRequest, res: Respo
     }
 
     const events = await AuditEvent.find({ projectId: project._id }).sort({ createdAt: -1 }).limit(100);
-    res.json({ events });
+
+    // Enrich events with actor display names
+    const { User } = await import('../models/User.js');
+    const actorIds = [...new Set(events.map((e) => e.actorUserId.toString()))];
+    const actors = await User.find({ _id: { $in: actorIds } }).select('_id displayName email');
+    const actorMap = new Map(actors.map((u) => [u._id.toString(), u]));
+
+    const enriched = events.map((e) => {
+      const actor = actorMap.get(e.actorUserId.toString());
+      return {
+        ...e.toObject(),
+        actorDisplayName: actor?.displayName ?? null,
+        actorEmail: actor?.email ?? null,
+      };
+    });
+
+    res.json({ events: enriched });
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch audit events' });
   }

@@ -48,6 +48,7 @@ export interface Project {
   categoryStatus: CategoryStatus;
   confirmedCategory?: string;
   currentAnalysisVersionId?: string;
+  analysisStale: boolean;
   revision: number;
   createdAt: string;
   updatedAt: string;
@@ -194,4 +195,59 @@ export interface AnalysisResults {
   requirements: Requirement[];
   conflictGroups: ConflictGroup[];
   clarificationQuestions: ClarificationQuestion[];
+}
+
+// ─── Phase 3 types ───────────────────────────────────────────────────────────
+
+export type CompletenessStatus = 'satisfied' | 'mentioned_unclear' | 'in_conflict' | 'missing' | 'not_applicable';
+export type SuggestionReviewState = 'pending' | 'accepted' | 'rejected' | 'ask_client';
+
+export interface ChecklistItem {
+  key: string;
+  area: string;
+  question: string;
+  description: string;
+  whyItMatters: string;
+  defaultPriority: QuestionPriority;
+}
+
+export interface CompletenessResult {
+  _id: string;
+  projectId: string;
+  analysisVersionId: string;
+  checklistItemKey: string;
+  checklistCategory: string;
+  evaluationStatus: CompletenessStatus;
+  supportingRequirementIds: string[];
+  explanation: string;
+  notApplicableReason?: string;
+  markedNotApplicableBy?: string;
+  markedNotApplicableAt?: string;
+  createdAt: string;
+}
+
+export interface CompletenessSummary {
+  satisfied: number;
+  mentioned_unclear: number;
+  in_conflict: number;
+  missing: number;
+  not_applicable: number;
+  total: number;
+}
+
+export interface AISuggestion {
+  _id: string;
+  projectId: string;
+  requirementId: string;
+  originalRequirementText: string;
+  suggestedInterpretation: string;
+  explanation: string;
+  assumptions: string[];
+  confidence: number;
+  reviewState: SuggestionReviewState;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+  resultingProposalId?: string;
+  createdAt: string;
 }
